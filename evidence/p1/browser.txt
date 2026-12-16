@@ -1,0 +1,5 @@
+Vite development proxy and real local image passed. FastAPI production served all three RGB PNG files.
+1366x768: sample, all drafts, wheel/drag, zoom/fit, minimap, panels, list, keyboard, composition guard, saved notes, frame selection and health page passed. No page errors or external requests.
+1920x1080: sample, all drafts, wheel/drag, zoom/fit, minimap, panels, list, keyboard, composition guard, saved notes, frame selection and health page passed. No page errors or external requests.
+Compact layout passed at 1093×614 CSS pixels and device scale 1.25.
+1366×768 missing-image state and retry passed. Screenshots recorded at both requested viewports.

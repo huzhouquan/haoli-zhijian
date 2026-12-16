@@ -4,7 +4,7 @@
 
 本项目参加 2026 年全国大学生计算机系统能力大赛操作系统设计赛华东区域赛，属于 OS 应用开发赛道第二方向「基于开源操作系统开发应用程序」，采用自主开发路线。题目聚焦同尺寸、同坐标系的无损 RGB PNG 图纸，计划支持大图分块浏览、跨稿差异定位和校对交接。
 
-应用供单人使用，后端在本机或 openEuler VM 上运行，浏览器通过回环地址访问，运行时无需外网。P0 版本提供服务健康页，显示后端版本、SQLite 和 libvips PNG 能力，并在已打开的页面中自动检测离线和恢复。
+应用供单人使用，后端在本机或 openEuler VM 上运行，浏览器通过回环地址访问，运行时无需外网。P1 版本提供原创校园三稿图册、单稿图纸浏览和样例批注。服务状态页显示后端版本、SQLite 和 libvips PNG 能力，并自动检测离线和恢复。
 
 ## Windows 快速启动
 
@@ -17,7 +17,7 @@ npm.cmd --prefix frontend run build
 uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-打开 [生产健康页](http://127.0.0.1:8000/)。后端健康接口在 [`/api/health`](http://127.0.0.1:8000/api/health)。生产模式下 FastAPI 直接托管 `frontend/dist/`，用 `Ctrl+C` 停止服务。保留已打开的页面可观察离线提示，重新执行启动命令可观察自动恢复。
+打开[生产图册](http://127.0.0.1:8000/)，点击「体验三稿样例」。顶部服务状态入口打开[健康页](http://127.0.0.1:8000/#/service)，后端健康接口为 [`/api/health`](http://127.0.0.1:8000/api/health)。生产模式下 FastAPI 托管 `frontend/dist/`，用 `Ctrl+C` 停止服务。保留健康页可观察离线提示，重新执行启动命令可观察自动恢复。
 
 开发时在两个终端分别运行，同样从工程根目录执行。
 
@@ -29,7 +29,18 @@ uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 
 npm.cmd --prefix frontend run dev
 ```
 
-打开 [开发健康页](http://127.0.0.1:5173/)。Vite 将 `/api` 转发到 `127.0.0.1:8000`，开发资源和生产资源都从本机加载。
+打开[开发图册](http://127.0.0.1:5173/)。Vite 将 `/api` 转发到 `127.0.0.1:8000`，开发资源和生产资源都从本机加载。
+
+## 校园图三稿样例
+
+工作区可切换三稿，选择核对位置，通过拖动、滚轮或缩略图定位。用 `↑` / `↓` 或 `[` / `]` 切换上一处、下一处，按 `Esc` 退出框选。保存的样例批注和最近位置保留在此浏览器。正式导入、双稿同步、像素差异检测、确认历史与导出将在后续阶段接入。
+
+```powershell
+uv run --locked python examples/generate_campus.py --size 16384
+uv run --locked python tests/test_campus_samples.py --directory data/campus-full --size 16384
+```
+
+小图随工程提供。以上命令生成并校验三张 16,384×16,384 的大图，生成目录为 `data/campus-full`。种子、较小开发版的复现方法、坐标和样例来源见[样例说明](./examples/README.md)。
 
 ## openEuler 验证步骤
 
@@ -60,7 +71,7 @@ Windows 另开终端建立 SSH 转发，将 `VM_USER` 和 `VM_HOST` 换为实际
 ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:18000:127.0.0.1:8000 VM_USER@VM_HOST
 ```
 
-打开 [转发后的健康页](http://127.0.0.1:18000/)。保留页面和转发会话，停止再重启 VM 上的后端，观察页面状态变化。
+打开[转发后的图册](http://127.0.0.1:18000/)或[健康页](http://127.0.0.1:18000/#/service)。检查停服恢复时，保留健康页和转发会话，停止再重启 VM 上的后端。
 
 如果转发日志显示 `Administratively prohibited`，请由 VM 管理员核对登录账号的 SSH 转发策略。本轮验收仅为该账号启用了 `AllowTcpForwarding local`，并用 `PermitOpen 127.0.0.1:8000` 限定目的地址。 [OpenSSH 配置说明](https://man.openbsd.org/sshd_config#PermitOpen) · [实测环境](./evidence/p0/openeuler-status.md)
 

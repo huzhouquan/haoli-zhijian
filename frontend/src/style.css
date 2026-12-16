@@ -1,4 +1,12 @@
 :root {
+  --ink: #24352f;
+  --muted: #52645b;
+  --brand: #185749;
+  --brand-active: #124336;
+  --accent: #ac4936;
+  --border: #d5dcd3;
+  --paper: #fcfbf6;
+  --ground: #f2f2e9;
   color-scheme: light;
   font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
   color: #202c2a;
@@ -32,7 +40,7 @@ body { margin: 0; }
     radial-gradient(circle, transparent 6px, currentColor 6px 7px, transparent 7px);
 }
 
-main {
+.health-page {
   width: min(100% - 40px, 700px);
   margin: clamp(48px, 13vh, 120px) auto 48px;
 }

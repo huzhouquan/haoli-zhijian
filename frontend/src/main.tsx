@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { CAMPUS_NAME, type Version } from './campus';
+import { loadReview, saveReview } from './review';
+import { Collection, Workbench } from './Workbench';
 import './style.css';
+import './workspace.css';
 
 type Capability = { available: boolean; detail: string };
 type Health = {
@@ -94,16 +98,9 @@ function CapabilityRow({ label, capability }: { label: string; capability: Capab
   );
 }
 
-function App() {
-  const connection = useConnection();
-
+function HealthStatus({ connection }: { connection: Connection }) {
   return (
-    <>
-      <header className="site-header">
-        <span className="registration-mark" aria-hidden="true" />
-        <span>毫厘之间</span>
-      </header>
-      <main>
+      <main className="health-page">
         <section aria-labelledby="page-heading">
           <h1 id="page-heading">服务状态</h1>
           <div className="service-card">
@@ -131,7 +128,41 @@ function App() {
           </div>
         </section>
       </main>
-    </>
+  );
+}
+
+function App() {
+  const [route, setRoute] = useState(window.location.hash);
+  const [review, setReview] = useState(loadReview);
+  const [persistent, setPersistent] = useState(true);
+  const connection = useConnection();
+  const reviewRoute = /^#\/review\/([123])$/.exec(route);
+  const version = reviewRoute ? Number(reviewRoute[1]) as Version : null;
+  const servicePage = route === '#/service';
+
+  useEffect(() => {
+    const updateRoute = () => setRoute(window.location.hash);
+    window.addEventListener('hashchange', updateRoute);
+    return () => window.removeEventListener('hashchange', updateRoute);
+  }, []);
+
+  useEffect(() => { setPersistent(saveReview(review)); }, [review]);
+
+  return (
+    <div className={version ? 'app workbench-app' : 'app'}>
+      <header className="site-header">
+        <a className="brand" href="#/" aria-label="毫厘之间 · 返回图册"><span className="registration-mark" aria-hidden="true" /><span>毫厘之间</span></a>
+        <nav className="breadcrumbs" aria-label="当前位置">
+          <a href="#/" aria-current={!version && !servicePage ? 'page' : undefined}>图册</a>
+          {version && <><span aria-hidden="true">/</span><span aria-current="page">{CAMPUS_NAME}</span></>}
+          {servicePage && <><span aria-hidden="true">/</span><span aria-current="page">服务状态</span></>}
+        </nav>
+        <a className={`service-link status ${connection.state}`} href="#/service" aria-label={`本地后端：${statusText[connection.state]}，查看服务状态`}>{statusText[connection.state]}</a>
+      </header>
+      {servicePage ? <HealthStatus connection={connection} /> : version ? (
+        <Workbench version={version} review={review} setReview={setReview} persistent={persistent} />
+      ) : <Collection review={review} />}
+    </div>
   );
 }
 
