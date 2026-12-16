@@ -47,16 +47,16 @@ def test_p3_detection_matches_independent_pixels(monkeypatch, tmp_path):
         first = import_draft(client, album, old)
         invalid = import_draft(client, album, plain_image((99, 80)), first["revision_id"])
         assert invalid["state"] == "failed" and "尺寸" in invalid["error"]
-        second = import_draft(client, album, new, first["revision_id"])
-        assert second["state"] == "ready", second
-        path = f"/api/comparisons/{second['revision_id']}"
-        assert client.get(path).json()["state"] == "unverified"
-        assert client.post(path + "/alignment", json={"old_id": "other", "decision": "aligned"}).status_code == 409
         old_regions = f"/api/revisions/{first['revision_id']}/regions"
         linked_a = api_post(client, old_regions, {"x0": 77, "y0": 204, "x1": 80, "y1": 207})
         linked_b = api_post(client, old_regions, {"x0": 411, "y0": 301, "x1": 440, "y1": 330})
         with sqlite3.connect(root / "app.sqlite3") as db:
             db.execute("INSERT INTO region_links VALUES (?,?)", (linked_a["id"], linked_b["id"]))
+        second = import_draft(client, album, new, first["revision_id"])
+        assert second["state"] == "ready", second
+        path = f"/api/comparisons/{second['revision_id']}"
+        assert client.get(path).json()["state"] == "unverified"
+        assert client.post(path + "/alignment", json={"old_id": "other", "decision": "aligned"}).status_code == 409
         detected = api_post(client, path + "/alignment", {"old_id": first["revision_id"], "decision": "aligned"})
         assert detected["state"] == "aligned"
         assert detected["changed_tiles"] == expected["tiles"]
@@ -108,6 +108,8 @@ def test_p3_review_generation_visibility_and_repeat(monkeypatch, tmp_path):
         assert client.post(path + "/events", json={**common, "evidence_id": receipt}).status_code == 409
         receipt = api_post(client, path + "/view", {**body, "generation": 3})["evidence_id"]
         action = {**common, "generation": 3, "evidence_id": receipt}
+        other = {**body, "session": uuid4().hex}
+        late_receipt = api_post(client, path + "/view", other)["evidence_id"]
         native = root / "revisions" / new / "image_files" / "10" / "0_0.png"
         missing = native.with_suffix(".missing")
         native.replace(missing)
@@ -117,6 +119,7 @@ def test_p3_review_generation_visibility_and_repeat(monkeypatch, tmp_path):
         assert len(api_post(client, path + "/events", action)["confirmed"]) == 1
         assert api_post(client, path + "/events", {**action, "action": "undo"})["confirmed"] == []
         assert client.post(path + "/events", json=action).status_code == 409
+        assert client.post(path + "/events", json={**other, "evidence_id": late_receipt}).status_code == 409
         full = api_post(client, path + "/alignment", {"old_id": old, "decision": "full"})
         assert full["state"] == "full" and full["version"] != common["version"]
         assert client.post(path + "/events", json=action).status_code == 409
@@ -158,5 +161,5 @@ def test_p2_persisted_records_survive_p3_migration(monkeypatch, tmp_path):
         assert client.get("/api/albums/album").json()["revision"]["id"] == "original"
         assert client.get("/api/revisions/original/regions").json()[0]["annotation"]["body"] == "保留批注"
     with sqlite3.connect(root / "app.sqlite3") as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (2,)
+        assert db.execute("PRAGMA user_version").fetchone() == (3,)
         assert db.execute("PRAGMA foreign_key_check").fetchone() is None

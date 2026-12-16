@@ -9,11 +9,13 @@ from pydantic import BaseModel, Field
 
 from backend.api import Edges, revision_row, store
 from backend.engine.difference import ComparisonUnsafe, compare, tile_path
+from backend.review_guard import issue_floor, require_current
 
 
 router = APIRouter(prefix="/api")
 BUILD_LOCK = Lock()
 SEGMENT_SIZE = 256
+GRID_SIZE = 512
 EVIDENCE_SECONDS = 30
 
 
@@ -53,6 +55,7 @@ class ComparedAction(BaseModel):
     row: int = Field(ge=0)
     action: Literal["confirm", "undo"] = "confirm"
     evidence_id: str | None = None
+    expected_event: int | None = Field(default=None, ge=1)
 
 
 def pair(db, new_id):
@@ -71,9 +74,11 @@ def result(db, old, new):
                 "reason": "请先比对两稿中未改动的固定标记，并声明是否同坐标", "changed_tiles": [], "version": None,
                 "confirmed": []}
     confirmed = db.execute(
-        """SELECT item,col,row FROM comparison_events e WHERE new_id=? AND version=? AND action='confirm'
+        """SELECT id,item,col,row FROM comparison_events e WHERE new_id=? AND version=? AND action='confirm'
            AND id=(SELECT max(id) FROM comparison_events
-                   WHERE new_id=e.new_id AND version=e.version AND item=e.item AND col=e.col AND row=e.row)""",
+                   WHERE new_id=e.new_id AND version=e.version AND item=e.item AND col=e.col AND row=e.row)
+           AND id>coalesce((SELECT max(compare_floor) FROM handoff_issue_events h WHERE h.revision_id=e.new_id
+               AND h.col=e.col/2 AND h.row=e.row/2 AND h.action IN ('return','reply','reopen')),0)""",
         (new["id"], stored["version"]),
     ).fetchall()
     payload = dict(stored)
@@ -132,11 +137,17 @@ def get_comparison(new_id: str, request: Request):
 
 @router.post("/comparisons/{new_id}/alignment")
 def align(new_id: str, body: Alignment, request: Request):
+    from backend.handoff import project, save_scope
+
     storage = store(request)
     with storage.connection() as db:
         old, new = pair(db, new_id)
+        require_current(db, new)
         if body.old_id != old["id"]:
             raise HTTPException(409, "参与对照的旧稿已变化")
+        expected = db.execute("SELECT version,state FROM comparisons WHERE new_id=?", (new_id,)).fetchone()
+        if expected and expected["state"] == "full" and body.decision == "aligned":
+            raise HTTPException(409, "此稿已进入全量重审，请直接完成全量复核")
         def originals(revision):
             return [dict(row) for row in db.execute(
                 "SELECT * FROM tiles WHERE revision_id=? AND level=? ORDER BY row,col",
@@ -167,17 +178,46 @@ def align(new_id: str, body: Alignment, request: Request):
     state = "aligned" if aligned else "full"
     tiles = differences["tiles"] if differences else []
     with storage.connection(write=True) as db:
+        require_current(db, new)
         items = localized_items(db, old, new, differences) if aligned else full_items(new)
         old_result = db.execute("SELECT version,state,reason,items,changed_tiles FROM comparisons WHERE new_id=?",
                                 (new_id,)).fetchone()
         listed, raw = json.dumps(items, ensure_ascii=False), json.dumps(tiles)
         if not old_result or tuple(old_result)[1:] != (state, reason, listed, raw):
+            if (old_result["version"] if old_result else None) != (expected["version"] if expected else None):
+                raise HTTPException(409, "对照方案已更新，请刷新后重试")
+            version = uuid4().hex
             db.execute("""INSERT INTO comparisons VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                        ON CONFLICT(new_id) DO UPDATE SET state=excluded.state, reason=excluded.reason,
-                       version=excluded.version, changed_tiles=excluded.changed_tiles, items=excluded.items""",
-                       (new_id, old["id"], state, reason, uuid4().hex, new["rule_version"], raw, listed))
+                       version=excluded.version, rule_version=excluded.rule_version,
+                       changed_tiles=excluded.changed_tiles, items=excluded.items""",
+                       (new_id, old["id"], state, reason, version, new["rule_version"], raw, listed))
+            db.execute("""INSERT INTO comparison_analyses(version,new_id,state,rule_version,reason,changed_tiles,items)
+                          VALUES (?,?,?,?,?,?,?)""", (version, new_id, state, new["rule_version"], reason, raw, listed))
             db.execute("DELETE FROM comparison_views WHERE new_id=?", (new_id,))
+            save_scope(db, project(db, new, storage))
         return result(db, old, new)
+
+
+def item_bounds(items, item_id, revision):
+    if item_id.startswith("grid-"):
+        parts = item_id.split("-")
+        if len(parts) == 3 and all(part.isascii() and part.isdecimal() and len(part) <= 10 for part in parts[1:]):
+            col, row = map(int, parts[1:])
+            if item_id == f"grid-{col}-{row}" and col * GRID_SIZE < revision["width"] and row * GRID_SIZE < revision["height"]:
+                return tile_box(col, row, GRID_SIZE, revision)
+        return None
+    return items.get(item_id)
+
+
+def intersect(a, b):
+    part = [max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])]
+    return part if part[0] < part[2] and part[1] < part[3] else None
+
+
+def segment_bounds(items, item_id, col, row, revision):
+    bounds = item_bounds(items, item_id, revision)
+    return intersect(bounds, tile_box(col, row, SEGMENT_SIZE, revision)) if bounds else None
 
 
 def selected_segment(db, new_id, version, old_id, item_id=None, col=None, row=None):
@@ -188,14 +228,11 @@ def selected_segment(db, new_id, version, old_id, item_id=None, col=None, row=No
         raise HTTPException(409, "稿次、规则或对照证据版本已变化")
     if item_id is None:
         return old, new, None
-    entry = next((entry for entry in json.loads(record["items"]) if entry["id"] == item_id), None)
-    if entry is None:
-        raise HTTPException(422, "区域不属于本次对照")
-    part = tile_box(col, row, SEGMENT_SIZE, new)
-    if not overlaps(entry["bounds"], part):
+    items = {entry["id"]: entry["bounds"] for entry in json.loads(record["items"])}
+    part = segment_bounds(items, item_id, col, row, new)
+    if not part:
         raise HTTPException(422, "分段不属于所选区域")
-    a, b = entry["bounds"], part
-    return old, new, [max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])]
+    return old, new, part
 
 
 def check_panel(db, storage, revision, segment, frame=None):
@@ -224,6 +261,7 @@ def save_view(new_id: str, body: ViewEvidence, request: Request):
     storage = store(request)
     with storage.connection(write=True) as db:
         old, new, segment = selected_segment(db, new_id, body.version, body.old_id, body.item, body.col, body.row)
+        require_current(db, new)
         prior = db.execute("SELECT new_id,generation FROM comparison_views WHERE session=?", (body.session.hex,)).fetchone()
         if prior and (prior["new_id"] != new_id or prior["generation"] >= body.generation):
             raise HTTPException(409, "视口代次已过期")
@@ -236,12 +274,14 @@ def save_view(new_id: str, body: ViewEvidence, request: Request):
             evidence_id = uuid4().hex
         now = time.time()
         db.execute("DELETE FROM comparison_views WHERE expires_at<?", (now - 3600,))
-        db.execute("""INSERT INTO comparison_views VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        event_floor = db.execute("SELECT coalesce(max(id),0) FROM comparison_events WHERE new_id=?", (new_id,)).fetchone()[0]
+        db.execute("""INSERT INTO comparison_views(session,new_id,generation,version,evidence_id,item,col,row,expires_at,event_floor)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                       ON CONFLICT(session) DO UPDATE SET generation=excluded.generation, version=excluded.version,
                       evidence_id=excluded.evidence_id, item=excluded.item, col=excluded.col,
-                      row=excluded.row, expires_at=excluded.expires_at""",
+                      row=excluded.row, expires_at=excluded.expires_at, event_floor=excluded.event_floor""",
                    (body.session.hex, new_id, body.generation, body.version, evidence_id,
-                    body.item, body.col, body.row, now + EVIDENCE_SECONDS))
+                    body.item, body.col, body.row, now + EVIDENCE_SECONDS, event_floor))
         return {"evidence_id": evidence_id}
 
 
@@ -250,23 +290,33 @@ def compared_event(new_id: str, body: ComparedAction, request: Request):
     storage = store(request)
     with storage.connection(write=True) as db:
         old, new, segment = selected_segment(db, new_id, body.version, body.old_id, body.item, body.col, body.row)
+        require_current(db, new)
         if body.action == "confirm":
             view = db.execute("SELECT * FROM comparison_views WHERE session=?", (body.session.hex,)).fetchone()
             if not (body.evidence_id and view and view["expires_at"] >= time.time()
                     and (view["new_id"], view["generation"], view["version"], view["item"], view["col"], view["row"], view["evidence_id"])
                     == (new_id, body.generation, body.version, body.item, body.col, body.row, body.evidence_id)):
                 raise HTTPException(409, "确认依据已过期，请重新核对当前视口")
+            if db.execute("""SELECT 1 FROM comparison_events WHERE new_id=? AND version=? AND action='undo' AND id>?""",
+                          (new_id, body.version, view["event_floor"])).fetchone():
+                raise HTTPException(409, "确认依据早于撤销记录，请重新核对当前视口")
             check_panel(db, storage, old, segment)
             check_panel(db, storage, new, segment)
         keys = (new_id, body.version, body.item, body.col, body.row)
-        latest = db.execute("""SELECT action FROM comparison_events WHERE new_id=? AND version=? AND item=?
+        latest = db.execute("""SELECT id,action,evidence_id FROM comparison_events WHERE new_id=? AND version=? AND item=?
                              AND col=? AND row=? ORDER BY id DESC LIMIT 1""", keys).fetchone()
         was_confirmed = bool(latest and latest["action"] == "confirm")
-        if body.action == "confirm" and not was_confirmed and db.execute(
+        if body.action == "undo" and was_confirmed:
+            matches = (body.expected_event == latest["id"] if body.expected_event is not None else
+                       body.evidence_id is not None and body.evidence_id == latest["evidence_id"])
+            if not matches:
+                raise HTTPException(409, "确认记录已更新，请刷新后再撤销")
+        refresh = was_confirmed and latest["id"] <= issue_floor(db, new_id, segment[0] // GRID_SIZE, segment[1] // GRID_SIZE, True)
+        if body.action == "confirm" and (not was_confirmed or refresh) and db.execute(
             "SELECT 1 FROM comparison_events WHERE evidence_id=?", (body.evidence_id,),
         ).fetchone():
             raise HTTPException(409, "此证据已使用，请重新核对")
-        if was_confirmed != (body.action == "confirm"):
+        if was_confirmed != (body.action == "confirm") or (body.action == "confirm" and refresh):
             db.execute("INSERT INTO comparison_events(new_id,version,item,col,row,action,evidence_id) VALUES (?,?,?,?,?,?,?)",
                        (*keys, body.action, body.evidence_id if body.action == "confirm" else None))
         return result(db, old, new)

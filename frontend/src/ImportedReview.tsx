@@ -7,6 +7,8 @@ import { previewUrl, request } from './libraryApi';
 import type { Album, Area, Box, Location, Revision, Segment } from './libraryApi';
 import type { Frame, MapControls } from './MapViewer';
 import { CompareDesk } from './CompareDesk';
+import { HandoffPanel } from './HandoffPanel';
+import type { Cell } from './HandoffPanel';
 import './comparison.css';
 
 const Viewer = lazy(() => import('./MapViewer').then(module => ({ default: module.MapViewer })));
@@ -82,15 +84,19 @@ export function ImportedAlbum({ id }: { id: string }) {
       <label>查看稿次<select value={revision.id} onChange={event => { setChosen(event.target.value); setAdding(false); }}>
         {album.revisions.map(draft => <option key={draft.id} value={draft.id}>{`第 ${draft.number} 稿 · ${draft.filename}`}</option>)}
       </select></label>
-      <button className="button secondary" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name={adding ? 'back' : 'plus'} />{adding ? '返回图纸' : '导入新版'}</button>
+      <div className="edition-actions">
+        {!adding && <button className="button secondary" onClick={() => document.getElementById('handoff-workflow')?.scrollIntoView({ block: 'start' })}>查看校对交接</button>}
+        <button className="button secondary" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name={adding ? 'back' : 'plus'} />{adding ? '返回图纸' : '导入新版'}</button>
+      </div>
     </div>
     {adding ? <main className="collection album-detail">
       <h1>{album.name}</h1>
       <p>第 {album.revision.number} 稿为对照旧稿。新版须使用同尺寸 RGB8 PNG。</p>
       <ImportPanel key={album.revision.id} album={album} baseId={album.revision.id} onImported={afterImport} />
-    </main> : old ? <CompareDesk key={revision.id} old={old} revision={revision} /> : (
-      <ReviewDesk key={revision.id} album={album} revision={revision} rename={<Rename album={album} update={setAlbum} />} />
-    )}
+    </main> : <div className="album-review-scroll" key={revision.id}>
+      {old ? <CompareDesk old={old} revision={revision} editable={revision.id === album.revision.id} /> :
+        <ReviewDesk album={album} revision={revision} rename={<Rename album={album} update={setAlbum} />} />}
+    </div>}
   </>;
 }
 
@@ -150,6 +156,9 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+  const [handoffRefresh, setHandoffRefresh] = useState(0);
+  const workbench = useRef<HTMLElement>(null);
+  const editable = revision.id === album.revision?.id;
   const controls = useRef<MapControls>(null);
   const working = useRef(false);
   const area = areas.find(item => item.id === selectedId) ?? null;
@@ -207,20 +216,33 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
     controls.current?.focusOriginal(bounds(next));
   }
 
+  function openCell(cell: Cell) {
+    const [x0, y0, x1, y1] = cell.bounds;
+    setInspector(true);
+    void change(() => request<Area>(`/revisions/${revision.id}/regions`, 'POST', { x0, y0, x1, y1 }), updated => {
+      choose(updated, false);
+      focusSegment(updated.segments[0]);
+      workbench.current?.scrollIntoView({ block: 'start' });
+    });
+  }
+
   function event(action: 'confirm' | 'undo') {
     if (!area || !segment) return;
     const latest = controls.current?.currentFrame() ?? null;
     if (action === 'confirm' && (!ready || showMinimap || drawing || !originalVisible(latest, segment))) return;
     void change(() => request<Area>(`/regions/${area.id}/events`, 'POST', {
-      action, col: segment.col, row: segment.row,
+      action, col: segment.col, row: segment.row, expected_event: segment.event_id,
       ...(action === 'confirm' && latest ? { view: latest.bounds, zoom: latest.zoom, level: revision.max_level } : {}),
-    }), updated => setMessage(updated.state === 'confirmed' ? '区域已全部确认' : action === 'confirm' ? '当前分段已确认' : '已撤销当前分段'));
+    }), updated => {
+      setHandoffRefresh(count => count + 1);
+      setMessage(updated.state === 'confirmed' ? '区域已全部确认' : action === 'confirm' ? '当前分段已确认' : '已撤销当前分段');
+    });
   }
 
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
       if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], .handoff-panel')) return;
       if (event.key === 'Escape' && drawing) { setDrawing(false); document.getElementById('draw-imported')?.focus(); }
       const delta = event.key === '[' || event.key === 'ArrowUp' ? -1 : event.key === ']' || event.key === 'ArrowDown' ? 1 : 0;
       const item = delta && areas[areas.findIndex(current => current.id === selectedId) + delta];
@@ -230,8 +252,8 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
     return () => window.removeEventListener('keydown', keydown);
   }, [areas, selectedId, drawing]);
 
-  return (
-    <main className={`desk imported-desk ${index ? '' : 'without-index'} ${inspector ? '' : 'without-review'}`}>
+  return <>
+    <main className={`desk imported-desk ${index ? '' : 'without-index'} ${inspector ? '' : 'without-review'}`} ref={workbench}>
       <div className="desk-bar" aria-label="图纸工具">
         <div className="desk-context"><button className="icon-button" aria-label={index ? '收起定位栏' : '展开定位栏'} aria-pressed={index} onClick={() => setIndex(!index)}><Icon name="layers" /></button><span className="active-drawing" title={album.name}>{album.name}</span><span className="draft-indicator">第一稿</span></div>
         <div className="desk-actions">
@@ -241,7 +263,7 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
             <button className="icon-button" aria-label="放大" disabled={!ready} onClick={() => controls.current?.zoomBy(1.25)}><Icon name="plus" /></button>
           </div>
           <button className="tool-button" disabled={!ready} onClick={() => { setAreaTarget(null); controls.current?.fit(); }}><Icon name="fit" />适屏</button>
-          <button id="draw-imported" className="tool-button" disabled={!ready || busy} aria-pressed={drawing} onClick={() => setDrawing(!drawing)}><Icon name="frame" />框选</button>
+          <button id="draw-imported" className="tool-button" disabled={!editable || !ready || busy} aria-pressed={drawing} onClick={() => setDrawing(!drawing)}><Icon name="frame" />框选</button>
           <button className="icon-button" aria-label="显示缩略地图" aria-pressed={showMinimap} onClick={() => setShowMinimap(!showMinimap)}><Icon name="map" /></button>
         </div>
         <div className="desk-end"><button className="tool-button" aria-pressed={inspector} onClick={() => setInspector(!inspector)}><Icon name="panel" />批注</button></div>
@@ -280,13 +302,13 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
               }}>{area.segments.map((piece, i) => <option key={`${piece.col}:${piece.row}`} value={i}>第 {i + 1} / {area.segments.length} 段 · {piece.confirmed ? '已确认' : '待校'}</option>)}</select>
               <button className="button secondary" disabled={!ready} onClick={() => focusSegment(segment)}><Icon name="fit" />按原尺寸核对</button>
               <p className="segment-readiness">{canConfirm ? '当前分段原图已完整呈现' : '请按原尺寸完整查看当前分段'}</p>
-              {segment.confirmed ? <button className="button secondary" disabled={busy} onClick={() => event('undo')}>撤销当前分段确认</button>
-                : <button className="button primary" disabled={!canConfirm || busy || drawing} onClick={() => event('confirm')}>确认当前分段</button>}
+              {editable && (segment.confirmed ? <button className="button secondary" disabled={busy} onClick={() => event('undo')}>撤销当前分段确认</button>
+                : <button className="button primary" disabled={!canConfirm || busy || drawing} onClick={() => event('confirm')}>确认当前分段</button>)}
             </section>
             <section className="note-section"><label htmlFor="imported-note"><Icon name="note" />批注</label>
-              <textarea id="imported-note" value={note} rows={4} maxLength={4000} onChange={event => setNotes(previous => ({ ...previous, [area.id]: event.target.value }))} />
+              <textarea id="imported-note" value={note} readOnly={!editable} rows={4} maxLength={4000} onChange={event => setNotes(previous => ({ ...previous, [area.id]: event.target.value }))} />
               <div className="note-footer"><span role="status">{message || (note !== saved ? '有未保存修改' : '')}</span>
-                <button className="button primary" disabled={busy || note === saved} onClick={() => void change(
+                <button className="button primary" disabled={!editable || busy || note === saved} onClick={() => void change(
                   () => request<Area>(`/regions/${area.id}/annotation`, 'PUT', { body: note }), () => setMessage('批注已保存'),
                 )}>保存批注</button>
               </div>
@@ -295,5 +317,6 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
         </div>
       </aside>
     </main>
-  );
+    <HandoffPanel revision={revision} refresh={handoffRefresh} onOpenCell={openCell} onIssuesChange={loadAreas} />
+  </>;
 }

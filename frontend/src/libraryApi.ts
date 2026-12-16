@@ -1,5 +1,5 @@
 export type Box = { x0: number; y0: number; x1: number; y1: number };
-export type Segment = Box & { col: number; row: number; confirmed: boolean };
+export type Segment = Box & { col: number; row: number; confirmed: boolean; event_id: number };
 export type Revision = { id: string; filename: string; number: number; width: number; height: number; max_level: number; tile_size: number };
 export type Location = { revision_id: string; region_id: string | null; x: number; y: number; zoom: number };
 export type Job = {

@@ -12,6 +12,7 @@ from starlette.requests import ClientDisconnect
 
 from backend.engine.png import DISK_MARGIN, TILE_SIZE
 from backend.imports import ACTIVE, MAX_UPLOAD
+from backend.review_guard import require_current
 
 
 api = APIRouter(prefix="/api")
@@ -60,6 +61,7 @@ class ReviewAction(BaseModel):
     view: Edges | None = None
     zoom: float | None = Field(default=None, ge=0.99, le=8, allow_inf_nan=False)
     level: int | None = None
+    expected_event: int | None = Field(default=None, ge=0)
 
 
 def store(request):
@@ -312,13 +314,17 @@ def tile(revision_id: str, level: int, col: int, row: int, request: Request):
 def region_record(db, region):
     annotation = db.execute("SELECT body, updated_at FROM annotations WHERE region_id=?", (region["id"],)).fetchone()
     states = db.execute(
-        """SELECT col, row, action FROM review_events e WHERE region_id=? AND id=(
+        """SELECT id,col,row,action,coalesce((SELECT max(first_floor) FROM handoff_issue_events h WHERE h.revision_id=?
+             AND h.col=e.col AND h.row=e.row AND h.action IN ('return','reply','reopen')),0) AS floor
+           FROM review_events e WHERE region_id=? AND id=(
            SELECT max(id) FROM review_events WHERE region_id=e.region_id AND col=e.col AND row=e.row)""",
-        (region["id"],),
+        (region["revision_id"], region["id"]),
     ).fetchall()
-    confirmed = {(entry["col"], entry["row"]) for entry in states if entry["action"] == "confirm"}
+    latest = {(entry["col"], entry["row"]): entry for entry in states}
+    confirmed = {point for point, entry in latest.items() if entry["action"] == "confirm" and entry["id"] > entry["floor"]}
     segments = [
         {"col": col, "row": row, "confirmed": (col, row) in confirmed,
+         "event_id": latest[col, row]["id"] if (col, row) in latest else 0,
          "x0": max(region["x0"], col * TILE_SIZE), "y0": max(region["y0"], row * TILE_SIZE),
          "x1": min(region["x1"], (col + 1) * TILE_SIZE), "y1": min(region["y1"], (row + 1) * TILE_SIZE)}
         for row in range(region["y0"] // TILE_SIZE, (region["y1"] - 1) // TILE_SIZE + 1)
@@ -343,6 +349,7 @@ def regions(revision_id: str, request: Request):
 def create_region(revision_id: str, box: Box, request: Request):
     with store(request).connection(write=True) as db:
         revision = revision_row(db, revision_id)
+        require_current(db, revision)
         if not (box.x0 < box.x1 <= revision["width"] and box.y0 < box.y1 <= revision["height"]):
             raise HTTPException(422, "区域须在原图范围内")
         coord = (revision_id, box.x0, box.y0, box.x1, box.y1)
@@ -359,6 +366,7 @@ def create_region(revision_id: str, box: Box, request: Request):
 def put_annotation(region_id: str, body: Annotation, request: Request):
     with store(request).connection(write=True) as db:
         region = required(db, "SELECT * FROM regions WHERE id=?", (region_id,), "区域不存在")
+        require_current(db, revision_row(db, region["revision_id"]))
         db.execute("""INSERT INTO annotations(region_id, body) VALUES (?, ?)
                       ON CONFLICT(region_id) DO UPDATE SET body=excluded.body, updated_at=CURRENT_TIMESTAMP""",
                    (region_id, body.body))
@@ -371,12 +379,17 @@ def review_event(region_id: str, body: ReviewAction, request: Request):
     with storage.connection(write=True) as db:
         region = required(db, "SELECT * FROM regions WHERE id=?", (region_id,), "区域不存在")
         revision = revision_row(db, region["revision_id"])
+        require_current(db, revision)
         if revision["number"] != 1:
             raise HTTPException(409, "改版稿次须在对照工作区确认")
         current = region_record(db, region)
         segment = next((item for item in current["segments"] if (item["col"], item["row"]) == (body.col, body.row)), None)
         if segment is None:
             raise HTTPException(422, "分段不属于该区域")
+        if body.expected_event is not None and body.expected_event != segment["event_id"]:
+            if segment["confirmed"] == (body.action == "confirm"):
+                return current
+            raise HTTPException(409, "确认记录已更新，请刷新后重试")
         if body.action == "confirm":
             view = body.view
             if not (view and body.zoom and body.level == revision["max_level"]

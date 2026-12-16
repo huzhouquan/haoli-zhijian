@@ -1,5 +1,25 @@
 # 开发记录
 
+## 2026-12-17 · P4 第三稿重审与校对交接
+
+版本 `0.5.0`。SQLite 迁移到 `user_version=3`，保留已有稿次、原区域批注和人工确认记录。问题处理、关联建立与解除、对照分析和重审范围均追加记录。导入新版后，旧稿确认记录可以查询，迟到写入由服务端拒绝。 [迁移](../backend/migrations/003.sql)
+
+| 验收项 | 实测结果 |
+|---|---|
+| P4.1 · 状态与问题 | 同一份校对格数据驱动地图、清单和统计。退回后保留待答复，答复后要重新覆盖整个格才能结案。重新打开会撤去原确认的结案依据。 |
+| P4.2 · 重审与沿用 | 独立用例中单一内部格的差异和邻域共 9 格，角落共 4 格。另测直接远端关联、漏审、局部覆盖、撤销、改后还原与过期原图凭据。 |
+| P4.3 · 框选与溯源 | 浏览器完成两处框选、原尺寸复核和第三稿来源查看。API 验证解除关系、手动全量重审与重新打开。解除关系后，本稿已纳入的重审理由仍可追查。 |
+| P4.4 · 离线报告 | 同一快照下载 HTML 和 JSON。停服后本地 HTML 展示原图 PNG、原始坐标、长中文和转义字符，Chrome 成功打印为 6 页 A4。快照包含完整校对格和最多 24 格的原尺寸图片摘录。 [HTML](../evidence/p4/campus-handoff.html) · [JSON](../evidence/p4/campus-handoff.json) |
+| P4.5 · 三稿与失败回归 | 从空图册导入三张原创校园图，重启浏览器和服务后核对界面、SQLite 记录及两个报告。第三稿 2 格沿用、13 格需重审、1 格待答复。验收用例观察到错误沿用和错误放行各 0 次。并发提交同一凭据只写入一条确认。 [复验输出](../evidence/p4/browser.txt) · [恢复截图](../evidence/p4/handoff-restored.png) · [阻止预览确认](../evidence/p4/confirmation-blocked.png) |
+
+校对格固定为裁到画布边界的 512 像素格。历史人工区域可以合并成完整格。双稿按 256 像素分段核对，两侧原图就绪后才能确认。允许沿用的格保留上一稿链接、连续稿号及最终对应到的人工事件。任一端落入实际变化格时触发直接关联，下一稿采用仍有效的关联。
+
+报告中的时间采用 UTC，坐标为原图左上角原点与右下开区间。图像摘录以实际原图像素生成，每处最大 96×96，HTML 内嵌 PNG。P2 的普通区域批注保留正文和坐标，P4 的「退回修改」建立可跟踪的未结问题。
+
+在 Windows x64、Python 3.10.2、libvips 8.18.8 和 Chrome 上执行。API 回归通过 16 项，依赖有两条上游弃用提示，TypeScript 检查与 Vite 生产构建通过。三稿可用工程中的 2048² 图稿重演。本次 P4 验收在 Windows 完成，openEuler 的限内存运行留在 P5。 [pytest](../evidence/p4/pytest.txt) · [生产构建](../evidence/p4/windows-build.txt) · [原创三稿](../examples/README.md) · [AI-P4-01](./ai-log.md#ai-p4-01)
+
+从工程根目录执行 `node scripts/verify_p4.mjs` 复演浏览器验收，退出码 0 表示通过。先构建前端并准备带 libvips 的 Python 环境、本机 Chrome 和 Playwright Core。脚本默认读取 `.verification/node_modules/playwright-core/index.mjs`，支持通过 `PLAYWRIGHT_MODULE`、`CHROME_PATH` 和 `PYTHON_EXE` 指定绝对路径。设置 `P4_EVIDENCE_DIR` 可写到新的证据目录。 [复验脚本](../scripts/verify_p4.mjs)
+
 ## 2026-12-16 · P3 双稿比对与确认保护
 
 版本 `0.4.0`。从独立判定器提交 `6bf98c6` 开始，实现图册追加不可变稿次、原图差异定位、并排和叠看、分段确认与撤销。数据库从 P2 的 `user_version=1` 迁移到 2，保留已有第一稿和批注。 [接口与规则](./p3-comparison.md) · [数据库迁移](../backend/migrations/002.sql)

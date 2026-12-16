@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { ComparisonCanvas } from './ComparisonCanvas';
 import type { Camera, Painted } from './ComparisonCanvas';
+import { HandoffPanel } from './HandoffPanel';
+import type { Cell } from './HandoffPanel';
 import { Icon } from './icons';
 import { request } from './libraryApi';
 import type { Box, Revision } from './libraryApi';
@@ -11,7 +13,7 @@ type Item = { id: string; kind: Kind; title: string; bounds: [number, number, nu
 type Piece = Box & { col: number; row: number };
 type Compared = {
   old_id: string; new_id: string; version: string | null; state: 'unverified' | 'aligned' | 'full';
-  reason: string; changed_tiles: [number, number][]; items: Item[]; confirmed: { item: string; col: number; row: number }[];
+  reason: string; changed_tiles: [number, number][]; items: Item[]; confirmed: { id: number; item: string; col: number; row: number }[];
 };
 type Mode = 'split' | 'wipe';
 const FILTERS: { id: 'all' | Kind; text: string }[] = [
@@ -62,7 +64,7 @@ function samePane(paint: Painted | null, pane: Element | null | undefined) {
   return Math.abs(bounds.width - paint.width) < 0.25 && Math.abs(bounds.height - paint.height) < 0.25;
 }
 
-export function CompareDesk({ old, revision }: { old: Revision; revision: Revision }) {
+export function CompareDesk({ old, revision, editable }: { old: Revision; revision: Revision; editable: boolean }) {
   const endpoint = `/comparisons/${revision.id}`;
   const [comparison, setComparison] = useState<Compared | null>(null);
   const comparisonRef = useRef<Compared | null>(null);
@@ -78,6 +80,9 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
   const [showReview, setShowReview] = useState(true);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
   const [selectedId, setSelectedId] = useState<string>();
+  const [selectedGrid, setSelectedGrid] = useState<Item>();
+  const [handoffRefresh, setHandoffRefresh] = useState(0);
+  const workbench = useRef<HTMLElement>(null);
   const [part, setPart] = useState(0);
   const [retry, setRetry] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
@@ -93,12 +98,12 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
   const rightRef = useRef<Painted | null>(null);
   const operating = useRef(false);
 
-  const selected = comparison?.items.find(entry => entry.id === selectedId);
+  const selected = selectedGrid?.id === selectedId ? selectedGrid : comparison?.items.find(entry => entry.id === selectedId);
   const boxes = segments(selected);
   const piece = boxes[part];
   const visible = (comparison?.items ?? []).filter(entry => filter === 'all' || entry.kind === filter);
   const selectedIndex = visible.findIndex(entry => entry.id === selected?.id);
-  const entryDone = piece && comparison?.confirmed.some(value =>
+  const entryDone = piece && comparison?.confirmed.find(value =>
     value.item === selectedId && value.col === piece.col && value.row === piece.row);
   const leftStatus = !piece ? '未选择分段' : leftFrame?.failed ? '图块缺失' : containsFrame(leftFrame, generation, old, piece);
   const rightStatus = !piece ? '未选择分段' : rightFrame?.failed ? '图块缺失' : containsFrame(rightFrame, generation, revision, piece);
@@ -226,7 +231,7 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
   useEffect(() => {
     function jump(event: KeyboardEvent) {
       if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
-          (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]'))) return;
+          (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable], .handoff-panel'))) return;
       const delta = event.key === '[' || event.key === 'ArrowUp' ? -1 : event.key === ']' || event.key === 'ArrowDown' ? 1 : 0;
       const target = delta && visible[selectedIndex + delta];
       if (target) { event.preventDefault(); choose(target); }
@@ -238,6 +243,15 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
   function original(segment: Piece) {
     setMode('split');
     move({ zoom: 1, x: (segment.x0 + segment.x1) / 2, y: (segment.y0 + segment.y1) / 2 });
+  }
+
+  function openCell(cell: Cell) {
+    const entry: Item = { id: cell.id, title: `校对格 ${cell.col}, ${cell.row}`, bounds: cell.bounds, kind: 'full', pixels: null };
+    setSelectedGrid(entry);
+    setShowReview(true);
+    choose(entry);
+    original(segments(entry)[0]);
+    workbench.current?.scrollIntoView({ block: 'start' });
   }
 
   async function align(decision: 'aligned' | 'full' | 'shifted') {
@@ -252,6 +266,7 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
       if (!live.current) return;
       comparisonRef.current = value;
       setComparison(value);
+      setHandoffRefresh(count => count + 1);
       setFilter(value.state === 'aligned' && value.changed_tiles.length ? 'pixel' : 'all');
       if (value.items.length) choose(value.items[0]);
       else setSelectedId(undefined);
@@ -284,7 +299,9 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
         if (!live.current || epoch.current !== viewGeneration) return;
         evidence_id = receipt.evidence_id;
       }
-      const value = await request<Compared>(`${endpoint}/events`, 'POST', { ...common, evidence_id, action });
+      const value = await request<Compared>(`${endpoint}/events`, 'POST', { ...common, evidence_id, action,
+        expected_event: action === 'undo' ? entryDone?.id : undefined });
+      if (live.current) setHandoffRefresh(count => count + 1);
       if (!live.current || epoch.current !== viewGeneration) return;
       comparisonRef.current = value;
       setComparison(value);
@@ -304,8 +321,8 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
   const outlines = useMemo(() => (showOutline ? comparison?.items ?? [] : [])
     .filter(item => item.kind === 'pixel' && item.id !== selectedId).map(itemBox), [comparison, selectedId, showOutline]);
   const retryTiles = () => { invalidate(); setRetry(value => value + 1); };
-  return (
-    <section className="compare-workbench" aria-label="双稿对照">
+  return <>
+    <section className="compare-workbench" aria-label="双稿对照" ref={workbench}>
       <div className="pair-toolbar">
         <div className="pair-actions">
           <button className="tool-button" aria-pressed={showList} onClick={() => setShowList(!showList)}><Icon name="layers" />定位列表</button>
@@ -360,12 +377,12 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
           <div className="inspector-content">
             {error && <p className="library-error" role="alert">{error} {!comparison && <button className="button secondary" onClick={load}>重新加载</button>}</p>}
             {comparison && <p className="pair-reason" role="status">{comparison.reason}</p>}
-            {comparison?.state === 'unverified' && <div className="align-actions">
+            {editable && comparison?.state === 'unverified' && <div className="align-actions">
               <p>先并排查看至少两处相距较远的固定标记，核对原点、比例和方向。</p>
               <button className="button primary" disabled={busy} onClick={() => void align('aligned')}>我已核对，两稿同坐标</button>
               <button className="button secondary" disabled={busy} onClick={() => void align('shifted')}>存在整体偏移</button>
             </div>}
-            {comparison && comparison.state !== 'full' && <button className="button secondary" disabled={busy} onClick={() => void align('full')}>转为全量重审</button>}
+            {editable && comparison && comparison.state !== 'full' && <button className="button secondary" disabled={busy} onClick={() => void align('full')}>转为全量重审</button>}
             {busy && !selected && <p role="status">正在生成复核清单…</p>}
             {selected && piece && <>
               <h3>{selected.title}</h3>
@@ -381,8 +398,8 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
                 <button className="button secondary" onClick={() => original(piece)}>按原尺寸核对</button>
                 <dl className="pair-readiness"><div><dt>旧稿</dt><dd>{leftStatus}</dd></div><div><dt>新稿</dt><dd>{rightStatus}</dd></div></dl>
                 <p className="segment-readiness" role="status">{mode === 'wipe' ? '叠看遮挡一侧，请切回并排后核对' : canConfirm ? '两侧原图已完整呈现' : '两稿均完整呈现原图后可确认'}</p>
-                {entryDone ? <button className="button secondary" disabled={busy} onClick={() => void confirm('undo')}>撤销对照确认</button>
-                  : <button className="button primary" disabled={busy || !canConfirm} onClick={() => void confirm('confirm')}>确认此分段</button>}
+                {editable && (entryDone ? <button className="button secondary" disabled={busy} onClick={() => void confirm('undo')}>撤销对照确认</button>
+                  : <button className="button primary" disabled={busy || !canConfirm} onClick={() => void confirm('confirm')}>确认此分段</button>)}
                 {message && <p className="segment-readiness" role="status">{message}</p>}
               </div>
             </>}
@@ -390,5 +407,7 @@ export function CompareDesk({ old, revision }: { old: Revision; revision: Revisi
         </aside>
       </div>
     </section>
-  );
+    <HandoffPanel revision={revision} refresh={handoffRefresh} onOpenCell={openCell}
+      onIssuesChange={() => { invalidate(); load(); }} />
+  </>;
 }
