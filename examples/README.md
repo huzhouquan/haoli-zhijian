@@ -1,6 +1,6 @@
-# 澄川大学校园导览图
+# 校园导览图样例
 
-澄川大学和南园校区均为虚构。地图的校区布局、楼宇、道路、水系、路线、图例和编号由本项目原创绘制，用作公开仓库的生成样例。没有引用真实地理数据、客户图稿或第三方底图。
+样例采用通用校园标注。校区布局、楼宇、道路、水系、路线、图例和编号均由本项目原创绘制，用作公开仓库的生成样例。没有引用真实地理数据、客户图稿或第三方底图。
 
 ## 生成与验证
 
@@ -26,4 +26,4 @@ uv run --locked python tests/test_campus_samples.py --directory data/campus-full
 
 ## 字体来源
 
-随生成器提供的 `ChengchuanSans.ttf` 是 Noto Sans SC 的重新命名子集。源字体来自 [Google Fonts 固定修订](https://github.com/google/fonts/tree/2894aab31764f10f29c421bdfd2340d3b382d384/ofl/notosanssc)。用 FontTools `4.63.0` 固定 `wght=400`，保留制图脚本所用字形并修改字体名称。上游 TTF 的 SHA-256 为 `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`，随工程提供的子集 SHA-256 为 `0180d299414d2fabd0493d664e1ee23a8a0c9c8ac49b7a0b95896a08af8985f1`。字体的完整授权为 [SIL Open Font License 1.1](./fonts/OFL.txt)。
+随生成器提供的 `CampusMapSans.ttf` 是 Noto Sans SC 的重新命名子集。源字体来自 [Google Fonts 固定修订](https://github.com/google/fonts/tree/2894aab31764f10f29c421bdfd2340d3b382d384/ofl/notosanssc)。用 FontTools `4.63.0` 固定 `wght=400`，保留制图脚本所用字形并修改字体名称。上游 TTF 的 SHA-256 为 `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`，随工程提供的子集 SHA-256 为 `07272222f06e4b1aa413367d48d497a9136dcd2ae5a759e48fe7e149c2de9bae`。字体的完整授权为 [SIL Open Font License 1.1](./fonts/OFL.txt)。

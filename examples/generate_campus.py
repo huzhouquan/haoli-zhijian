@@ -1,4 +1,4 @@
-"""Render the three original Chengchuan University plans as RGB PNGs."""
+"""Render the three original campus wayfinding plans as RGB PNGs."""
 
 import argparse
 from functools import lru_cache
@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FONT = Path(__file__).with_name("fonts") / "ChengchuanSans.ttf"
+FONT = Path(__file__).with_name("fonts") / "CampusMapSans.ttf"
 SEED = 20261217
 SHEET = 1024
 SIZES = (2048, 16384)
@@ -147,7 +147,7 @@ def draw_streets(d):
     d.text(247, 292, "明德大道", 9, MUTED)
     d.text(84, 603, "知行路", 9, MUTED)
     d.text(520, 695, "南苑路", 9, MUTED)
-    d.text(705, 392, "澄川河", 11, "#3e736a", "mm")
+    d.text(705, 392, "校内河道", 11, "#3e736a", "mm")
     d.text(641, 537, "知行桥", 8, MUTED, "ms")
 
 
@@ -220,11 +220,11 @@ def draw_route(d, version):
 def draw_margin(d, version):
     d.rect((40, 40, 984, 984), outline="#9aa78f")
     d.line([(52,153),(971,153)], "#98a98f")
-    d.text(55, 65, "澄川大学  /  CHENGCHUAN UNIVERSITY", 10, TEAL, bold=True)
+    d.text(55, 65, "校园公共服务  /  CAMPUS SERVICES", 10, TEAL, bold=True)
     d.text(52, 111, "校园导览图", 40, INK, bold=True)
     d.text(359, 118, "CAMPUS WAYFINDING PLAN", 13, MUTED)
     d.text(970, 75, "无障碍导览与楼宇索引", 12, INK, "rm")
-    d.text(970, 109, "南园校区 · 导览服务中心", 10, MUTED, "rm")
+    d.text(970, 109, "导览服务中心", 10, MUTED, "rm")
 
     d.rect((52, 183, 799, 875), outline="#a7b196")
     for index, x in enumerate(range(110, 800, 102)):
@@ -268,7 +268,7 @@ def draw_margin(d, version):
     d.text(54, 920, "南门 → 西苑 → 南广场 → 图书馆", 14, TEAL, bold=True)
     d.text(54, 950, "步行路线示意 · 图中距离以比例尺为准", 10, MUTED)
     d.text(969, 922, "校园公共服务导览", 11, INK, "rm")
-    d.text(969, 949, "CCU / WAYFINDING", 9, MUTED, "rm")
+    d.text(969, 949, "CAMPUS WAYFINDING", 9, MUTED, "rm")
 
 
 def strips(size, seed, version):

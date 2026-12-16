@@ -1,5 +1,5 @@
 {
-  "sample": "澄川大学校园导览图",
+  "sample": "校园导览图",
   "seed": 20261217,
   "coordinate_system": "original image pixels; top-left origin; half-open rectangle [x0,y0,x1,y1)",
   "tile_size": 512,

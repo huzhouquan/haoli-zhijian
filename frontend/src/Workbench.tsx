@@ -198,7 +198,7 @@ export function Collection({ review }: { review: Review }) {
       <div className="collection-heading"><h1>图册</h1></div>
       <article className="sample-card">
         <a className="sample-art" href={`#/review/${version}`} aria-label={`打开${CAMPUS_NAME}`}>
-          <img src={sampleUrl(1)} alt="有校园建筑、水系、步行路线和图例的澄川大学校园导览图" />
+          <img src={sampleUrl(1)} alt="展示校园建筑、水系、步行路线和图例的导览图" />
         </a>
         <div className="sample-body">
           <span className="sample-kicker"><Icon name="layers" />三稿样例</span>

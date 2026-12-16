@@ -1,5 +1,5 @@
 export const SIZE = 2048;
-export const CAMPUS_NAME = '澄川大学校园导览图';
+export const CAMPUS_NAME = '校园导览图';
 export type Version = 1 | 2 | 3;
 export type Point = { x: number; y: number };
 export type Bounds = { x: number; y: number; width: number; height: number };
