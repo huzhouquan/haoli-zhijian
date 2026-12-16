@@ -1,0 +1,3 @@
+openEuler direct health equals forwarded health: {"status":"ok","version":"0.1.0","capabilities":{"sqlite":{"available":true,"detail":"SQLite 3.42.0"},"vips_png":{"available":true,"detail":"libvips 8.18.8 支持 PNG 读写"}}}
+Chrome 1440×900 on http://127.0.0.1:18000: online → VM process 3111 stopped → offline → VM process 3338 started → online.
+The same page recovered over the same SSH forward, with requests confined to the loopback origin and no uncaught page errors.

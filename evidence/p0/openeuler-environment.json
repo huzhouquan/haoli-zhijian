@@ -1,0 +1,28 @@
+{
+  "os": "openEuler 24.03 (LTS-SP3)",
+  "kernel": "6.6.0-132.0.0.111.oe2403sp3.x86_64",
+  "architecture": "x86_64",
+  "logical_cpus": 2,
+  "ram_bytes": 3536412672,
+  "project_filesystem": {
+    "total_bytes": 36749991936,
+    "free_bytes": 32606908416
+  },
+  "python": "3.11.6",
+  "sqlite": {
+    "status": "可用",
+    "detail": "SQLite 3.42.0"
+  },
+  "libvips_png": {
+    "status": "可用",
+    "detail": "libvips 8.18.8 支持 PNG 读写"
+  },
+  "cgroup_v2": {
+    "status": "不可用",
+    "detail": "/sys/fs/cgroup/cgroup.controllers: No such file or directory"
+  },
+  "memory_psi": {
+    "status": "不可用",
+    "detail": "/proc/pressure/memory: No such file or directory"
+  }
+}

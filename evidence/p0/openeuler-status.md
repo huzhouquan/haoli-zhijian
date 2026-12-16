@@ -2,18 +2,17 @@
 
 | 项目 | 状态 | 本轮依据 |
 |---|---|---|
-| VMware 虚拟机 | 可用 | `vmrun -T ws start <vmx> nogui` 退出码 `0`，随后 `vmrun -T ws list` 显示比赛 VM 已运行 |
-| SSH 网络和主机密钥 | 可用 | 首次连接超时，启动 VM 后，启用严格主机密钥校验的 SSH 收到服务端提示并进入认证 |
-| 自动 SSH 登录 | 不可用 | `ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes <VM_USER>@<VM_HOST>` 返回 `Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password)`，退出码 `255` |
-| SSH 转发与健康页 | 未测 | 登录未通过，尚未在 VM 启动应用与转发 |
-| 系统发行版 | 未测 | VMware 日志记录客户机启动内核为 `6.6.0-132.0.0.111.oe2403sp3.x86_64`，待用 `/etc/os-release` 核实发行版 |
-| 架构 | 未测 | 内核日志标识 `x86_64`，待用 `uname -m` 核实 |
-| CPU 和内存 | 未测 | VMware 配置分配了 2 个 vCPU、4096 MiB，待在客户机内核实可用资源 |
-| 项目所在文件系统空间 | 未测 | 待运行环境脚本或 `df -h .` |
-| Python | 未测 | 待运行 `python3 --version` |
-| libvips 及 PNG 读写 | 未测 | 待运行环境脚本与 PNG 测试 |
-| SQLite | 未测 | 待运行环境脚本中的 SQLite 内存查询 |
-| cgroup v2 | 未测 | 待检查 `/sys/fs/cgroup/cgroup.controllers` |
-| 内存 PSI | 未测 | 待检查 `/proc/pressure/memory` |
+| VMware、SSH 登录和文件传输 | 可用 | 比赛 VM 正在运行。校验已有主机密钥并由用户在本机完成认证，通过 PuTTY 会话上传工程包，VM 端 SHA-256 校验通过 |
+| 系统发行版 | 可用 | `/etc/os-release` 报告 openEuler 24.03 LTS-SP3，内核 `6.6.0-132.0.0.111.oe2403sp3.x86_64` |
+| 架构、CPU、内存 | 可用 | `x86_64`、2 个逻辑 CPU，客户机可见内存 `3536412672` 字节 |
+| 项目所在文件系统 | 可用 | 部署目录在 `/var/tmp`，实际挂载为根分区 ext4。环境报告记录总容量 `36749991936` 字节，当时可用 `32606908416` 字节。`/tmp` 是 tmpfs |
+| Python、uv | 可用 | 系统 Python `3.11.6`，从独立工具环境执行 uv `0.13.16`，从新建应用环境按锁文件安装依赖 |
+| 系统 libvips | 不可用 | 系统中找不到 `vips` 命令，`rpm -q` 确认未安装 `vips`、`vips-tools` 或 `libvips` |
+| 应用 libvips 和 PNG 读写 | 可用 | `imaging-binary` 额外依赖提供 libvips `8.18.8`。在 ext4 测试目录成功解码、切块、写出和重读 PNG，逐字节比对通过 |
+| SQLite | 可用 | Python 环境内 SQLite `3.42.0`，内存查询通过 |
+| cgroup v2 | 不可用 | `findmnt` 只列出 cgroup v1 挂载，`/sys/fs/cgroup/cgroup.controllers` 不存在 |
+| 内存 PSI | 不可用 | 当前启动实例缺少 `/proc/pressure/memory` |
+| VM 本地健康接口 | 可用 | VM 内访问 `127.0.0.1:8000/api/health` 返回 HTTP `200`，SQLite 和 PNG 能力均可用 |
+| SSH 转发与浏览器恢复 | 可用 | 旧连接返回 `Administratively prohibited`。经用户授权，在 VM 启用该账号到 `127.0.0.1:8000` 的本地转发。新 SSH 连接下，Windows Chrome 经 `127.0.0.1:18000` 显示服务状态，实停后端后显示离线，重启后同一页面自动恢复 |
 
-恢复登录后，在 VM 内先执行 `cat /etc/os-release`、`uname -m`、`python3 --version`、`df -h .`、`command -v uv` 和 `command -v vips`，再按 [README](../../README.md#openeuler-验证步骤) 运行环境与 PNG 检查。VM 保持运行，便于继续验证。
+原始输出见 [环境 JSON](./openeuler-environment.json)、[PNG 测试](./openeuler-png.txt) 和 [浏览器验证](./openeuler-browser.txt)。运行命令见 [README](../../README.md#openeuler-验证步骤)。

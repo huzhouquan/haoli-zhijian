@@ -1,0 +1,7 @@
+Application version: 0.1.0
+Verified source commit: 341657afcce2d0788f1f984a3f2144b104b427d9
+Archive SHA-256 (verified again on openEuler): 01aa31a64f2f4042fb388e748475863f4fe66c0d36f9991d4fccf4b058735c75
+Archive contents: committed README, backend, scripts, pyproject.toml, and uv.lock; Windows-built frontend/dist.
+Build output: index.html, assets/index-BNbAc5DN.css, assets/index-DGqpmL3y.js.
+Deployment filesystem: ext4 (/var/tmp).
+Application startup: uv run --locked --offline --no-dev --extra imaging-binary python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000

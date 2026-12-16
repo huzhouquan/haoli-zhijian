@@ -1,5 +1,23 @@
 # 开发记录
 
+## 2026-12-16 · P0.3–P0.5 复现与验收
+
+版本 `0.1.0`，VM 实测源码提交 `341657afcce2d0788f1f984a3f2144b104b427d9`。工程从该提交归档，与 Windows 重新构建的静态资源打包，通过 SSH 放到 VM 的新 ext4 目录并校验 SHA-256。 [实测包记录](../evidence/p0/openeuler-release.txt)
+
+| 验收项 | 命令或操作 | 结果及证据 |
+|---|---|---|
+| P0.3 · Windows | 新建环境执行 `uv sync --locked --offline --python 3.10 --no-python-downloads`，运行 `python -m pytest -q`、`npm ci --offline`、`npm run build`，验证 Vite 开发代理和生产健康页 | 依赖复现、接口测试和构建通过。接口测试有两条上游弃用提示。 [Windows 复验](../evidence/p0/windows-recheck.txt) |
+| P0.3 · openEuler | 独立目录用 uv `0.13.16` 执行 `uv sync --locked --no-dev --extra imaging-binary`，以 `uv run --locked --offline` 运行 `scripts.check_environment` | openEuler 24.03 LTS-SP3、Python `3.11.6`、SQLite `3.42.0`。系统没有 libvips，使用锁定的 libvips `8.18.8`。运行中的内核使用 cgroup v1，内存 PSI 路径缺失。 [环境检查](../evidence/p0/openeuler-status.md) · [JSON 输出](../evidence/p0/openeuler-environment.json) |
+| P0.4 · PNG | 设置 `TMPDIR` 为 VM 的 ext4 部署目录，按 README 以离线模式运行 `python -m scripts.png_smoke` | `0`，完成 3×2 RGB PNG 解码、2×2 切块、写入磁盘和重读，12 个 RGB 字节完全一致。 [测试输出](../evidence/p0/openeuler-png.txt) |
+| P0.4 · SSH 健康页 | VM 生产后端绑定 `127.0.0.1:8000`，Windows 以 `127.0.0.1:18000` 转发到该端口。保留 SSH 会话，向原 Uvicorn 进程发出 `SIGTERM`，再重新启动 | VM 直连与转发后的健康数据一致。Windows Chrome 同一页面在线 → 离线 → 恢复，观察到的请求均发往回环地址。 [浏览器验证](../evidence/p0/openeuler-browser.txt) |
+| P0.5 · 新环境复现和截图 | 使用新建的 Windows 验证环境及 VM 独立目录，按 [README](../README.md) 安装、构建、启动和复验 | 通过。已打开检查 1440×900 截图中的状态文字、应用版本和能力字段。 [在线截图](../evidence/p0/openeuler-health-online.png) · [离线截图](../evidence/p0/openeuler-health-offline.png) |
+
+VM 的最小安装缺少 `tar`，改用 Python 标准库解包后安装通过。Windows 上首次无法复用已认证的 Git OpenSSH 连接，改用 PuTTY `0.85` 的会话共享完成远程操作。最初的转发请求被服务端以 `Administratively prohibited` 拒绝。取得授权后，针对该账号应用 `AllowTcpForwarding local` 和 `PermitOpen 127.0.0.1:8000`，验证了生效配置并重载 sshd。`sudo` 的中文提示在终端显示乱码，以英文提示重新认证后成功。新 SSH 会话验证了允许的实际转发，测试服务在取证后已停止。 [OpenSSH 配置说明](https://man.openbsd.org/sshd_config#PermitOpen)
+
+下一项为 **P1.1**，实现可复现的原创校园导览图三稿及改动坐标清单。cgroup v2 和内存 PSI 的实际可用性留作 P5 的运行条件。
+
+本轮 AI 记录见 [AI-P0-02](./ai-log.md#ai-p0-02)。
+
 ## 2026-12-16 · P0 工程起步
 
 版本 `0.1.0`，本地空历史 `master`。以 [源码 SHA-256 清单](../evidence/p0/source-sha256.txt) 标识本轮实测源码。比赛 GitLab 权限待确认，本轮未推送。

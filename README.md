@@ -33,7 +33,7 @@ npm.cmd --prefix frontend run dev
 
 ## openEuler 验证步骤
 
-先将工程源码和已在 Windows 构建好的 `frontend/dist/` 解包到 VM 的独立磁盘目录。`/tmp` 可能挂载为 tmpfs，验证真实磁盘写入时可先用 `findmnt -T /var/tmp` 检查目录类型，再用 `mktemp -d /var/tmp/haoli-p0.XXXXXXXX` 创建验证目录。
+先将工程源码和已在 Windows 构建好的 `frontend/dist/` 解包到 VM 的独立磁盘目录。`/tmp` 可能挂载为 tmpfs，验证真实磁盘写入时可先用 `findmnt -T /var/tmp` 检查目录类型，再用 `mktemp -d /var/tmp/haoli-p0.XXXXXXXX` 创建验证目录。校验传输后的压缩包摘要，并可用 `python3 -m tarfile -e release.tar.gz .` 解包，适用于未安装 `tar` 的系统。
 
 VM 需要 Python 3.10 或更高版本及 uv。如果 VM 没有 uv，可在隔离的工具环境中安装本轮使用的版本。首次安装需要访问包源。
 
@@ -61,6 +61,8 @@ ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:18000:127.0.0.1:8000 VM_USER@VM_
 ```
 
 打开 [转发后的健康页](http://127.0.0.1:18000/)。保留页面和转发会话，停止再重启 VM 上的后端，观察页面状态变化。
+
+如果转发日志显示 `Administratively prohibited`，请由 VM 管理员核对登录账号的 SSH 转发策略。本轮验收仅为该账号启用了 `AllowTcpForwarding local`，并用 `PermitOpen 127.0.0.1:8000` 限定目的地址。 [OpenSSH 配置说明](https://man.openbsd.org/sshd_config#PermitOpen) · [实测环境](./evidence/p0/openeuler-status.md)
 
 ## 验证命令
 

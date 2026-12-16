@@ -1,0 +1,42 @@
+=== python -X utf8 -m pytest -q ===
+.                                                                        [100%]
+============================== warnings summary ===============================
+.verification\p0-repro-windows\lib\site-packages\fastapi\telemetry\_api.py:10
+  .\.verification\p0-repro-windows\lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+.verification\p0-repro-windows\lib\site-packages\fastapi\testclient.py:1
+  .\.verification\p0-repro-windows\lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 2 warnings in 0.28s
+
+=== npm --prefix frontend run build ===
+> build
+> tsc --noEmit && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:  0.33 kB
+dist/assets/index-BNbAc5DN.css    1.85 kB │ gzip:  0.86 kB
+dist/assets/index-DGqpmL3y.js   221.02 kB │ gzip: 69.23 kB
+
+✓ built in 116ms
+
+=== Windows Vite and Uvicorn via Chrome ===
+Production HTTP health: {"status":"ok","version":"0.1.0","capabilities":{"sqlite":{"available":true,"detail":"SQLite 3.35.5"},"vips_png":{"available":false,"detail":"无法加载 pyvips 或 libvips"}}}
+
+> dev
+> vite
+
+
+  VITE v8.4.4  ready in 140 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+Development: browser rendered live health through the Vite proxy.
+Production Chrome 1440×900: online → actual process stopped → offline → actual process restarted → online (same page).
+Requests went only to the two local origins; no uncaught page errors.
