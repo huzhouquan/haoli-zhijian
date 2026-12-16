@@ -1,0 +1,17 @@
+{
+  "width": 16384,
+  "height": 16384,
+  "source_bytes": 4293498,
+  "pixel_sha256": "b352a48b2721aa37e845539466884227187a9df7e8ead02972aa363290d0a20e",
+  "end_to_end_seconds": 4.871,
+  "engine_seconds": 4.532,
+  "engine_peak_rss": 175820800,
+  "vips_cache_limit_bytes": 33554432,
+  "output_bytes": 16749619,
+  "elapsed_seconds": 4.688,
+  "sampled_staging_peak_bytes": 16873148,
+  "last_tile": [
+    31,
+    31
+  ]
+}

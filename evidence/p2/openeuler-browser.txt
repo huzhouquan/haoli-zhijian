@@ -1,0 +1,1 @@
+Windows Chrome 1440×900 via loopback SSH forward: loaded the imported 16384×16384 revision, fit the full sheet, then rendered original layer tiles at 100%. No external origins or uncaught page errors.

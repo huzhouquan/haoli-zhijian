@@ -1,0 +1,46 @@
+.library { margin-top: clamp(32px, 6vh, 66px); margin-bottom: 36px; }
+.library + .collection { margin-top: 44px; }
+.library-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+.library-heading h1 { margin: 0; font-size: 36px; }
+.library-empty { margin: 16px 0 0; color: var(--muted); }
+.name-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.name-form label { color: var(--muted); font-size: 14px; }
+.name-form input, .segment-section select { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; background: white; color: var(--ink); font: inherit; }
+.library-error { margin-block: 8px; padding: 8px 10px; color: #803627; background: #faece5; border-radius: 5px; overflow-wrap: anywhere; }
+.album-grid { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 10px; }
+.album-button { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--paper); padding: 10px; min-width: 0; }
+.album-button:hover { border-color: #8aaa95; }
+.album-copy { flex: 1; min-width: 0; display: grid; }
+.album-copy strong, .filename { overflow-wrap: anywhere; }
+.album-copy small, .filename { color: var(--muted); font-size: 13px; }
+.album-button img, .empty-thumb { width: 56px; height: 56px; border-radius: 4px; flex: none; object-fit: contain; background: #e9ede0; }
+.empty-thumb { display: grid; place-items: center; color: var(--brand); }
+.album-detail { width: min(760px, calc(100% - 32px)); overflow: auto; }
+.album-name { min-width: 0; }
+.album-name h1 { margin: 0 0 8px; overflow-wrap: anywhere; }
+.album-name .name-form { align-items: flex-start; }
+.import-section { margin-top: 22px; border: 1px solid var(--border); border-radius: 8px; background: var(--paper); padding: 20px; }
+.import-section h2 { margin: 0 0 12px; font-size: 20px; }
+.drop-zone { display: grid; justify-items: center; gap: 9px; padding: 25px 10px; text-align: center; border: 1px dashed #98af9e; background: #eef2e9; border-radius: 5px; }
+.drop-zone.dragging { background: #dcecdf; border-color: var(--brand); }
+.drop-zone span { color: var(--muted); font-size: 14px; }
+.file-input { position: absolute; width: 1px; height: 1px; max-height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.import-job { display: grid; gap: 6px; margin-top: 14px; }
+.import-job p { margin: 0; }
+.import-job button { justify-self: start; }
+.import-meter { display: flex; justify-content: space-between; gap: 8px; }
+.import-job progress { width: 100%; accent-color: var(--brand); }
+.flow-actions { display: flex; gap: 8px; }
+.imported-desk .album-name h1 { font-size: 17px; line-height: 1.4; }
+.imported-desk .album-name .button { font-size: 12px; min-height: 28px; }
+.imported-desk .filename { display: block; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imported-desk .index-top { max-height: 43%; overflow: auto; }
+.imported-desk .name-form input { width: 100%; flex-basis: 100%; }
+.imported-region { padding-inline: 12px; }
+.imported-preview { width: calc(100% - 32px); height: min(24vh, 155px); object-fit: contain; background: #e9ede2; margin: 10px 16px 14px; border: 1px solid var(--border); border-radius: 4px; }
+.side-hint { color: var(--muted); font-size: 14px; margin: 8px 13px; }
+.segment-section { display: grid; gap: 8px; }
+.segment-section select { width: 100%; }
+.segment-section button { justify-self: start; }
+.segment-readiness { color: var(--muted); font-size: 13px; margin: 0; }
+.coordinates { font-variant-numeric: tabular-nums; }

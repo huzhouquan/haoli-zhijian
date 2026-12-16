@@ -1,5 +1,23 @@
 # 开发记录
 
+## 2026-12-16 · P2 真实导入、切图和第一稿
+
+版本 `0.3.0`，P2.1–P2.5 已验收。新增 [SQLite 迁移](../backend/migrations/001.sql)、[导入进程和队列](../backend/imports.py)、[图像处理](../backend/engine/png.py) 与 [最小 API](./p2-api.md)。界面沿用 P1 图纸查看器，新增真实图册、拖放和选取、导入进度、原图分段核对、确认与撤销。第一稿发布后保持不可变，浏览位置、待办与批注从后端恢复。
+
+| 环境与命令 | 实测结果 |
+|---|---|
+| Windows x64，Python 3.10.2、pyvips 3.2.0、libvips 8.18.8，`python -m pytest -q`，退出码 0 | 四项通过。直接按像素比对 1031×577 PNG 的四角、跨格线和最末 7×65 图块，验证摘要、磁盘不足 507、损坏 PNG、重复导入 409、原图缺块拒绝确认、分段重复操作和异常重启状态恢复。两条依赖弃用提示仍存在。 [测试输出](../evidence/p2/windows-pytest.txt) |
+| Windows，Node.js 24.18.0，`npm --prefix frontend run build`，退出码 0 | TypeScript 检查与 Vite 生产构建通过。 [构建输出](../evidence/p2/windows-build.txt) |
+| Windows Chrome 159，1440×900，Uvicorn 生产服务和独立数据目录 | 导入实际 2041×2007 图稿，创建并重命名图册。原图分段确认、撤销、批注和位置重启恢复通过。上传中途实际停止 Uvicorn，重启后重新拖放成功。 [浏览器输出](../evidence/p2/windows-browser.txt) · [工作区](../evidence/p2/imported-workspace.png) · [分段校对](../evidence/p2/segmented-review.png) · [损坏 PNG](../evidence/p2/invalid-png.png) |
+| openEuler 24.03 LTS-SP3，2 vCPU，Python 3.11.6、libvips 8.18.8，`python -m scripts.check_import campus-v1.png`，退出码 0 | 16,384×16,384 原创 RGB8 PNG，端到端 4.871 秒，图像子进程峰值 RSS 167.7 MiB，暂存文件采样峰值 16,873,148 字节，最终图像文件 16,749,619 字节。操作缓存关闭，配置缓存内存阈值 32 MiB。最后一个原图图块 (31,31) 可读。数字来自最终验收构建的单次测量。 [原始指标](../evidence/p2/openeuler-large-import.json) · [构建包摘要](../evidence/p2/openeuler-release.txt) |
+| Windows Chrome 1440×900，经 SSH 转发到 openEuler | 已打开检查实际导入的大图工作区。适屏加载预览层，原尺寸下浏览器绘出原图层。 [浏览器记录](../evidence/p2/openeuler-browser.txt) · [VM 工作区](../evidence/p2/openeuler-large-workspace.png) |
+
+开发途中修复 Windows 峰值 RSS 的本机调用参数类型、子进程监视父进程时的缓冲锁，以及前端模块在 Windows 上的大小写冲突，随后重新执行了测试。验收只使用项目原创且无具体校名的图稿。
+
+下一个任务为 **P3.1**。先写产品之外的逐行像素判定器，再增加第二稿、对齐校验与双稿规则。P2 的服务端验证分段、层级、范围和文件可用性，浏览器根据当前帧判断是否实际绘制；跨稿绘制证据由 P3 接续。目标 VM 的 cgroup v2 和内存 PSI 条件保持 P0 记录。
+
+本轮 AI 记录见 [AI-P2-01](./ai-log.md#ai-p2-01)。
+
 ## 2026-12-16 · 校园样例通用命名
 
 按用户要求，图纸统一采用「校园导览图」等通用标注。更新三稿源文件、界面文案、测试清单和字体子集名称。2048² 与 16,384² 样例均重新生成两次，验证重复生成的 SHA-256，并确认四处改动的像素包围盒、像素数和图块索引与 P1 验收清单一致。Windows Chrome 重新验证图册和校对流程，刷新所有 P1 截图。 [生成证据](../evidence/p1/campus-generation.txt) · [浏览器验证](../evidence/p1/browser.txt) · [图册截图](../evidence/p1/collection-1366x768.png)

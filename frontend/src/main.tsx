@@ -3,8 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { CAMPUS_NAME, type Version } from './campus';
 import { loadReview, saveReview } from './review';
 import { Collection, Workbench } from './Workbench';
+import { ImportedAlbum } from './ImportedReview';
+import { Library } from './Library';
 import './style.css';
 import './workspace.css';
+import './library.css';
 
 type Capability = { available: boolean; detail: string };
 type Health = {
@@ -138,6 +141,7 @@ function App() {
   const connection = useConnection();
   const reviewRoute = /^#\/review\/([123])$/.exec(route);
   const version = reviewRoute ? Number(reviewRoute[1]) as Version : null;
+  const albumId = /^#\/album\/([0-9a-f]{32})$/.exec(route)?.[1];
   const servicePage = route === '#/service';
 
   useEffect(() => {
@@ -149,19 +153,20 @@ function App() {
   useEffect(() => { setPersistent(saveReview(review)); }, [review]);
 
   return (
-    <div className={version ? 'app workbench-app' : 'app'}>
+    <div className={version || albumId ? 'app workbench-app' : 'app'}>
       <header className="site-header">
         <a className="brand" href="#/" aria-label="毫厘之间 · 返回图册"><span className="registration-mark" aria-hidden="true" /><span>毫厘之间</span></a>
         <nav className="breadcrumbs" aria-label="当前位置">
-          <a href="#/" aria-current={!version && !servicePage ? 'page' : undefined}>图册</a>
+          <a href="#/" aria-current={!version && !albumId && !servicePage ? 'page' : undefined}>图册</a>
           {version && <><span aria-hidden="true">/</span><span aria-current="page">{CAMPUS_NAME}</span></>}
+          {albumId && <><span aria-hidden="true">/</span><span aria-current="page">第一稿工作区</span></>}
           {servicePage && <><span aria-hidden="true">/</span><span aria-current="page">服务状态</span></>}
         </nav>
         <a className={`service-link status ${connection.state}`} href="#/service" aria-label={`本地后端：${statusText[connection.state]}，查看服务状态`}>{statusText[connection.state]}</a>
       </header>
       {servicePage ? <HealthStatus connection={connection} /> : version ? (
         <Workbench version={version} review={review} setReview={setReview} persistent={persistent} />
-      ) : <Collection review={review} />}
+      ) : albumId ? <ImportedAlbum key={albumId} id={albumId} /> : <Library><Collection review={review} /></Library>}
     </div>
   );
 }

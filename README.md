@@ -4,25 +4,25 @@
 
 本项目参加 2026 年全国大学生计算机系统能力大赛操作系统设计赛华东区域赛，属于 OS 应用开发赛道第二方向「基于开源操作系统开发应用程序」，采用自主开发路线。题目聚焦同尺寸、同坐标系的无损 RGB PNG 图纸，计划支持大图分块浏览、跨稿差异定位和校对交接。
 
-应用供单人使用，后端在本机或 openEuler VM 上运行，浏览器通过回环地址访问，运行时无需外网。P1 版本提供原创校园三稿图册、单稿图纸浏览和样例批注。服务状态页显示后端版本、SQLite 和 libvips PNG 能力，并自动检测离线和恢复。
+应用供单人使用，后端在本机或 openEuler VM 上运行，浏览器通过回环地址访问，运行时无需外网。P2 支持导入第一稿、无损分块浏览和分段校对。原创校园三稿样例仍可从首页打开，统一使用通用校园标注。
 
 ## Windows 快速启动
 
 在 `project` 工程根目录运行以下命令。需要 Python 3.10 或更高版本、[uv](https://docs.astral.sh/uv/getting-started/installation/) 和 Node.js 22.12+ 的 22.x 版本或 Node.js 24+。首次安装依赖需要访问包源。Windows PowerShell 使用 `npm.cmd`。
 
 ```powershell
-uv sync --locked
+uv sync --locked --extra imaging-binary
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
-uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+uv run --locked --extra imaging-binary python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-打开[生产图册](http://127.0.0.1:8000/)，点击「体验三稿样例」。顶部服务状态入口打开[健康页](http://127.0.0.1:8000/#/service)，后端健康接口为 [`/api/health`](http://127.0.0.1:8000/api/health)。生产模式下 FastAPI 托管 `frontend/dist/`，用 `Ctrl+C` 停止服务。保留健康页可观察离线提示，重新执行启动命令可观察自动恢复。
+打开[生产图册](http://127.0.0.1:8000/)。新建图册后，拖放或选择 PNG。加载完成后框选区域，在批注栏使用「按原尺寸核对」逐段确认，也可撤销确认。批注、确认和上次位置保存在 SQLite，重启后可从图册继续。顶部服务状态入口打开[健康页](http://127.0.0.1:8000/#/service)，接口为 [`/api/health`](http://127.0.0.1:8000/api/health)。FastAPI 托管 `frontend/dist/`，用 `Ctrl+C` 停止服务。
 
 开发时在两个终端分别运行，同样从工程根目录执行。
 
 ```powershell
-uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend
+uv run --locked --extra imaging-binary python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend
 ```
 
 ```powershell
@@ -33,7 +33,7 @@ npm.cmd --prefix frontend run dev
 
 ## 校园图三稿样例
 
-工作区可切换三稿，选择核对位置，通过拖动、滚轮或缩略图定位。用 `↑` / `↓` 或 `[` / `]` 切换上一处、下一处，按 `Esc` 退出框选。保存的样例批注和最近位置保留在此浏览器。正式导入、双稿同步、像素差异检测、确认历史与导出将在后续阶段接入。
+样例工作区可切换三稿，选择核对位置，通过拖动、滚轮或缩略图定位。用 `↑` / `↓` 或 `[` / `]` 切换上一处、下一处，按 `Esc` 退出框选。样例批注保留在当前浏览器。实际导入使用独立图册，每册支持一份第一稿。
 
 ```powershell
 uv run --locked python examples/generate_campus.py --size 16384
@@ -78,7 +78,7 @@ ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:18000:127.0.0.1:8000 VM_USER@VM_
 ## 验证命令
 
 ```powershell
-uv run --locked python -m pytest
+uv run --locked --extra imaging-binary python -m pytest
 npm.cmd --prefix frontend run build
 uv run --locked python -X utf8 -m scripts.check_environment
 ```
@@ -87,6 +87,8 @@ uv run --locked python -X utf8 -m scripts.check_environment
 - `check_environment` 输出环境 JSON，退出码 `0` 表示报告成功生成。每项的探测结论以报告内容为准。
 - `png_smoke` 通过临时目录验证 3×2 RGB PNG 解码、2×2 切块、落盘和逐字节回读，成功退出码为 `0`。缺少 pyvips、libvips 或 PNG 支持时退出非零。
 - 保存好的前端静态文件和已同步的 Python 环境可以离线启动。uv 可加上 `--offline` 使用本地缓存，或使用虚拟环境里的 Python 直接启动后端。
+- 服务启动后，从工程根运行 `python -m scripts.check_import data/campus-full/campus-v1.png`。命令会新建测试图册，实际流式导入并输出耗时、引擎峰值 RSS、暂存文件和最终文件字节。可通过 `--port` 指定测试服务端口。
+- 用户数据默认写入 `data/app`。通过 `HAOLI_DATA_DIR` 指定独立目录；每个数据目录只运行一个服务进程。 [P2 接口和恢复说明](./docs/p2-api.md)
 
 ## 项目记录
 

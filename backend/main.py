@@ -8,8 +8,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend.capabilities import Capability, check_sqlite, check_vips_png
+from backend.api import api
+from backend.imports import Imports
+from backend.storage import Storage
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 
@@ -29,7 +32,18 @@ async def lifespan(app: FastAPI):
     app.state.health = Health(
         capabilities=Capabilities(sqlite=check_sqlite(), vips_png=check_vips_png())
     )
-    yield
+    storage = app.state.storage = Storage()
+    lock = storage.lock_worker()
+    try:
+        storage.initialize()
+        imports = app.state.imports = Imports(storage)
+        imports.start()
+        try:
+            yield
+        finally:
+            imports.close()
+    finally:
+        lock.close()
 
 
 app = FastAPI(
@@ -40,6 +54,7 @@ app = FastAPI(
     lifespan=lifespan,
     telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False},
 )
+app.include_router(api)
 
 
 @app.get("/api/health", response_model=Health)

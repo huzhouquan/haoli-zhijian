@@ -195,7 +195,7 @@ export function Collection({ review }: { review: Review }) {
   const last = review.last ? regions(review, version).find(entry => entry.id === review.last?.id) : null;
   return (
     <main className="collection">
-      <div className="collection-heading"><h1>图册</h1></div>
+      <div className="collection-heading"><h1>样例图册</h1></div>
       <article className="sample-card">
         <a className="sample-art" href={`#/review/${version}`} aria-label={`打开${CAMPUS_NAME}`}>
           <img src={sampleUrl(1)} alt="展示校园建筑、水系、步行路线和图例的导览图" />
