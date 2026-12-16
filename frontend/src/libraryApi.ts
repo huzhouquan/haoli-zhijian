@@ -1,13 +1,13 @@
 export type Box = { x0: number; y0: number; x1: number; y1: number };
 export type Segment = Box & { col: number; row: number; confirmed: boolean };
-export type Revision = { id: string; filename: string; width: number; height: number; max_level: number; tile_size: number };
+export type Revision = { id: string; filename: string; number: number; width: number; height: number; max_level: number; tile_size: number };
 export type Location = { revision_id: string; region_id: string | null; x: number; y: number; zoom: number };
 export type Job = {
   id: string; filename: string; total_bytes: number; received_bytes: number; progress: number;
   state: 'awaiting' | 'uploading' | 'queued' | 'processing' | 'cancelling' | 'cancelled' | 'failed' | 'ready';
-  stage: string; error: string | null; has_source?: boolean;
+  stage: string; error: string | null; has_source?: boolean; base_revision_id: string | null;
 };
-export type Album = { id: string; name: string; revision: Revision | null; job: Job | null; location: Location | null; pending_regions: number };
+export type Album = { id: string; name: string; revision: Revision | null; revisions: Revision[]; job: Job | null; location: Location | null; pending_regions: number };
 export type Area = Box & {
   id: string; label: string; state: 'pending' | 'confirmed'; segments: Segment[];
   annotation: { body: string; updated_at: string } | null;

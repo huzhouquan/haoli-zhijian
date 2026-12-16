@@ -9,10 +9,11 @@ from pydantic import BaseModel
 
 from backend.capabilities import Capability, check_sqlite, check_vips_png
 from backend.api import api
+from backend.comparisons import router as comparison_api
 from backend.imports import Imports
 from backend.storage import Storage
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 
@@ -55,6 +56,7 @@ app = FastAPI(
     telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False},
 )
 app.include_router(api)
+app.include_router(comparison_api)
 
 
 @app.get("/api/health", response_model=Health)

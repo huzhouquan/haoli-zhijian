@@ -117,6 +117,9 @@ def build(job, progress):
 
     progress("校验 PNG", 0.03)
     width, height, source_hash = inspect_png(source)
+    expected_size = os.environ.get("HAOLI_EXPECTED_SIZE")
+    if expected_size and expected_size != f"{width}x{height}":
+        raise InvalidImage("两稿尺寸不同，无法加入此图册")
     if shutil.disk_usage(job).free < width * height * 6 + DISK_MARGIN:
         raise InvalidImage("磁盘可用空间不足，无法安全生成图块")
 

@@ -1,0 +1,6 @@
+Campus drafts 1→2: 6,334 changed pixels and 3 changed tiles matched the independent oracle.
+Delayed the right original, panned while requests were pending and released the old responses. No confirmation became available or persisted.
+1440×900 at device scale 1.25: alignment error ≤1 CSS px with different panel widths; wipe kept confirmation blocked and preserved location. Real confirmation and undo both persisted.
+Right-side tile failure showed a retry action and kept confirmation blocked. Retry restored original-pixel eligibility.
+Campus drafts 2→3: 3,010 changed pixels and 2 changed tiles matched the independent oracle.
+Switched to the next actual revision while the previous right-side response was still queued. The new pair required alignment and fresh views; erroneous confirmations: 0.

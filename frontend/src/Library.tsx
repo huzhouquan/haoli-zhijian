@@ -41,7 +41,7 @@ export function Library({ children }: { children: ReactNode }) {
         {albums.length > 0 && <ul className="album-grid">
           {albums.map(album => <li key={album.id}><a className="album-button" href={`#/album/${album.id}`}>
             {album.revision ? <img src={previewUrl(album.revision.id)} alt="" /> : <span className="empty-thumb"><Icon name="layers" size={24} /></span>}
-            <span className="album-copy"><strong>{album.name}</strong><small>{album.revision ? `第一稿 · ${album.pending_regions} 个待校区域` : activeJob(album.job?.state ?? 'cancelled') ? '导入进行中' : '等待导入第一稿'}</small></span><Icon name="right" />
+            <span className="album-copy"><strong>{album.name}</strong><small>{album.revision ? (album.revisions.length > 1 ? `${album.revisions.length} 稿 · 打开对照` : `第一稿 · ${album.pending_regions} 个待校区域`) : activeJob(album.job?.state ?? 'cancelled') ? '导入进行中' : '等待导入第一稿'}</small></span><Icon name="right" />
           </a></li>)}
         </ul>}
       </section>
@@ -50,8 +50,8 @@ export function Library({ children }: { children: ReactNode }) {
   );
 }
 
-export function ImportPanel({ album, onImported }: { album: Album; onImported: () => void }) {
-  const [job, setJob] = useState(album.job);
+export function ImportPanel({ album, onImported, baseId = null }: { album: Album; onImported: () => void; baseId?: string | null }) {
+  const [job, setJob] = useState(album.job?.base_revision_id === baseId ? album.job : null);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -91,7 +91,7 @@ export function ImportPanel({ album, onImported }: { album: Album; onImported: (
     setError('');
     let created: Job | undefined;
     try {
-      created = await request<Job>(`/albums/${album.id}/imports`, 'POST', { filename: file.name, size: file.size });
+      created = await request<Job>(`/albums/${album.id}/imports`, 'POST', { filename: file.name, size: file.size, base_revision_id: baseId });
       setJob(created);
       const controller = new AbortController();
       uploadController.current = controller;
@@ -137,7 +137,7 @@ export function ImportPanel({ album, onImported }: { album: Album; onImported: (
   const ratio = uploadProgress ?? job?.progress ?? 0;
   return (
     <section className="import-section" aria-labelledby="import-heading">
-      <h2 id="import-heading">导入第一稿</h2>
+      <h2 id="import-heading">{baseId ? '导入新版' : '导入第一稿'}</h2>
       <div className={`drop-zone ${dragging ? 'dragging' : ''}`} onDragOver={event => { event.preventDefault(); setDragging(!active); }} onDragLeave={() => setDragging(false)} onDrop={drop}>
         <Icon name="layers" size={26} /><strong>拖放 PNG 图稿</strong><span>无损 RGB8 · 最大 16,384 × 16,384 px</span>
         <input ref={input} type="file" accept="image/png,.png" aria-label="选择 PNG 图稿" className="file-input" onChange={event => {

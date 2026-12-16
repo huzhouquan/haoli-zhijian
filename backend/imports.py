@@ -85,6 +85,12 @@ class Imports:
             temporary.mkdir()
             env = dict(os.environ, TMPDIR=str(temporary), TEMP=str(temporary), TMP=str(temporary),
                        VIPS_CONCURRENCY="2", VIPS_DISC_THRESHOLD="32m")
+            if job["base_revision_id"]:
+                with self.storage.connection() as db:
+                    base = db.execute("SELECT width,height FROM revisions WHERE id=?", (job["base_revision_id"],)).fetchone()
+                env["HAOLI_EXPECTED_SIZE"] = f"{base['width']}x{base['height']}"
+            else:
+                env.pop("HAOLI_EXPECTED_SIZE", None)
             log = directory / "engine.log"
             with log.open("wb") as stdout, (directory / "engine-error.log").open("wb") as stderr:
                 process = subprocess.Popen(
@@ -145,6 +151,8 @@ class Imports:
         job_id = job["id"]
         with self.storage.connection(write=True) as db:
             state = db.execute("SELECT state FROM jobs WHERE id=?", (job_id,)).fetchone()["state"]
+            base = db.execute("SELECT * FROM revisions WHERE album_id=? ORDER BY number DESC LIMIT 1",
+                              (job["album_id"],)).fetchone()
             if state == "cancelling":
                 result = "cancelled"
                 db.execute("UPDATE jobs SET state='cancelled', stage='', error=NULL WHERE id=?", (job_id,))
@@ -152,11 +160,12 @@ class Imports:
                 result = "failed"
                 scratch_cleanup(directory)
                 db.execute("UPDATE jobs SET state='failed', stage='', error=? WHERE id=?", (error, job_id))
-            elif db.execute("SELECT 1 FROM revisions WHERE album_id=?", (job["album_id"],)).fetchone():
+            elif ((base["id"] if base else None) != job["base_revision_id"] or
+                  (base and (base["width"], base["height"]) != (manifest["width"], manifest["height"]))):
                 result = "failed"
                 scratch_cleanup(directory)
                 db.execute("UPDATE jobs SET state='failed', stage='', error=? WHERE id=?",
-                           ("图册已有第一稿；请打开现有图稿", job_id))
+                           ("旧稿已变更或两稿尺寸不同，请重新选择图稿", job_id))
             else:
                 result = "ready"
                 target = directory / "build"
@@ -165,8 +174,8 @@ class Imports:
                 db.execute(
                     """INSERT INTO revisions(id, album_id, number, filename, width, height, max_level, tile_size,
                        source_sha256, pixel_sha256, hash_algorithm, rule_version)
-                       VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (job_id, job["album_id"], job["filename"], *(manifest[key] for key in (
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (job_id, job["album_id"], (base["number"] + 1 if base else 1), job["filename"], *(manifest[key] for key in (
                         "width", "height", "max_level", "tile_size", "source_sha256", "pixel_sha256",
                         "hash_algorithm", "rule_version",
                     ))),

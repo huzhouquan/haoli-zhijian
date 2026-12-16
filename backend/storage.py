@@ -39,7 +39,18 @@ class Storage:
             for number, path in enumerate(migrations, start=1):
                 if number > version:
                     sql = path.read_text(encoding="utf-8")
-                    db.executescript(f"BEGIN IMMEDIATE;\n{sql}\nPRAGMA user_version = {number};\nCOMMIT;")
+                    # Table replacement preserves references by keeping the final table name.
+                    db.execute("PRAGMA foreign_keys = OFF")
+                    try:
+                        db.executescript(f"BEGIN IMMEDIATE;\n{sql}\nPRAGMA user_version = {number};")
+                        if db.execute("PRAGMA foreign_key_check").fetchone():
+                            raise RuntimeError(f"Foreign key failure in migration {number}")
+                        db.commit()
+                    except BaseException:
+                        db.rollback()
+                        raise
+                    finally:
+                        db.execute("PRAGMA foreign_keys = ON")
 
     def lock_worker(self):
         lock = sqlite3.connect(self.root / "worker.sqlite3", timeout=0, check_same_thread=False)

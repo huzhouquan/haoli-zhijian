@@ -24,6 +24,7 @@ class Name(BaseModel):
 class Upload(BaseModel):
     filename: str = Field(min_length=1, max_length=255)
     size: int = Field(gt=0, le=MAX_UPLOAD)
+    base_revision_id: str | None = None
 
 
 class Box(BaseModel):
@@ -102,7 +103,8 @@ def album_summary(db, album):
     if revision:
         for region in list_regions(db, revision["id"]):
             pending += region["state"] != "confirmed"
-    return {**album, "revision": dict(revision) if revision else None,
+    revisions = db.execute("SELECT * FROM revisions WHERE album_id=? ORDER BY number", (album_id,)).fetchall()
+    return {**album, "revision": dict(revision) if revision else None, "revisions": [dict(row) for row in revisions],
             "job": job_row(db, job["id"]) if job else None,
             "location": dict(location) if location else None, "pending_regions": pending}
 
@@ -145,15 +147,18 @@ def create_job(album_id: str, body: Upload, request: Request):
         raise HTTPException(422, "图稿文件名无效")
     with storage.connection(write=True) as db:
         album_row(db, album_id)
-        revision = db.execute("SELECT id FROM revisions WHERE album_id=?", (album_id,)).fetchone()
-        if revision:
-            raise HTTPException(409, "图册已有第一稿。请打开现有图稿或创建新图册。")
+        revision = db.execute("SELECT id FROM revisions WHERE album_id=? ORDER BY number DESC LIMIT 1", (album_id,)).fetchone()
+        if bool(revision) != bool(body.base_revision_id):
+            raise HTTPException(409, "追加图稿时请明确选择当前最新稿作为旧稿")
+        if revision and revision["id"] != body.base_revision_id:
+            raise HTTPException(409, "旧稿已变更，请重新打开图册")
         if shutil.disk_usage(storage.root).free < body.size + DISK_MARGIN:
             raise HTTPException(507, "磁盘可用空间不足，无法接收图稿")
         job_id = uuid4().hex
         try:
-            db.execute("""INSERT INTO jobs(id, album_id, filename, total_bytes, state)
-                          VALUES (?, ?, ?, ?, 'awaiting')""", (job_id, album_id, filename, body.size))
+            db.execute("""INSERT INTO jobs(id, album_id, filename, total_bytes, state, base_revision_id)
+                          VALUES (?, ?, ?, ?, 'awaiting', ?)""",
+                       (job_id, album_id, filename, body.size, body.base_revision_id))
         except sqlite3.IntegrityError:
             raise HTTPException(409, "此图册已有正在处理的导入作业") from None
         return job_row(db, job_id)
@@ -265,8 +270,9 @@ def retry_job(job_id: str, request: Request):
             raise HTTPException(409, "只有失败作业可以重试")
         if not (storage.jobs / job_id / "input.png").is_file():
             raise HTTPException(409, "上传未完成，请重新选择 PNG")
-        if db.execute("SELECT 1 FROM revisions WHERE album_id=?", (job["album_id"],)).fetchone():
-            raise HTTPException(409, "图册已有第一稿")
+        head = db.execute("SELECT id FROM revisions WHERE album_id=? ORDER BY number DESC LIMIT 1", (job["album_id"],)).fetchone()
+        if (head["id"] if head else None) != job["base_revision_id"]:
+            raise HTTPException(409, "旧稿已变更，请重新发起导入")
         try:
             db.execute("UPDATE jobs SET state='queued', stage='等待处理', progress=0, error=NULL WHERE id=?", (job_id,))
         except sqlite3.IntegrityError:
@@ -365,6 +371,8 @@ def review_event(region_id: str, body: ReviewAction, request: Request):
     with storage.connection(write=True) as db:
         region = required(db, "SELECT * FROM regions WHERE id=?", (region_id,), "区域不存在")
         revision = revision_row(db, region["revision_id"])
+        if revision["number"] != 1:
+            raise HTTPException(409, "改版稿次须在对照工作区确认")
         current = region_record(db, region)
         segment = next((item for item in current["segments"] if (item["col"], item["row"]) == (body.col, body.row)), None)
         if segment is None:

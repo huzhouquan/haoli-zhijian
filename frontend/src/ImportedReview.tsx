@@ -6,6 +6,8 @@ import { ImportPanel } from './Library';
 import { previewUrl, request } from './libraryApi';
 import type { Album, Area, Box, Location, Revision, Segment } from './libraryApi';
 import type { Frame, MapControls } from './MapViewer';
+import { CompareDesk } from './CompareDesk';
+import './comparison.css';
 
 const Viewer = lazy(() => import('./MapViewer').then(module => ({ default: module.MapViewer })));
 
@@ -50,10 +52,13 @@ function Rename({ album, update }: { album: Album; update: (album: Album) => voi
 export function ImportedAlbum({ id }: { id: string }) {
   const [album, setAlbum] = useState<Album | null>(null);
   const [error, setError] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [chosen, setChosen] = useState<string>();
   const reload = useCallback(() => {
     setError('');
     request<Album>(`/albums/${id}`).then(setAlbum).catch(failure => setError((failure as Error).message));
   }, [id]);
+  const afterImport = useCallback(() => { setAdding(false); setChosen(undefined); reload(); }, [reload]);
   useEffect(reload, [reload]);
 
   if (!album) return (
@@ -66,11 +71,27 @@ export function ImportedAlbum({ id }: { id: string }) {
     <main className="collection album-detail">
       <Rename album={album} update={setAlbum} />
       {error && <p className="library-error" role="alert">{error} <button className="button secondary" onClick={reload}>刷新图册</button></p>}
-      <ImportPanel album={album} onImported={reload} />
+      <ImportPanel album={album} onImported={afterImport} />
     </main>
   );
 
-  return <ReviewDesk key={album.revision.id} album={album} revision={album.revision} rename={<Rename album={album} update={setAlbum} />} />;
+  const revision = album.revisions.find(draft => draft.id === chosen) ?? album.revision;
+  const old = album.revisions.find(draft => draft.number === revision.number - 1);
+  return <>
+    <div className="edition-bar">
+      <label>查看稿次<select value={revision.id} onChange={event => { setChosen(event.target.value); setAdding(false); }}>
+        {album.revisions.map(draft => <option key={draft.id} value={draft.id}>{`第 ${draft.number} 稿 · ${draft.filename}`}</option>)}
+      </select></label>
+      <button className="button secondary" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name={adding ? 'back' : 'plus'} />{adding ? '返回图纸' : '导入新版'}</button>
+    </div>
+    {adding ? <main className="collection album-detail">
+      <h1>{album.name}</h1>
+      <p>第 {album.revision.number} 稿为对照旧稿。新版须使用同尺寸 RGB8 PNG。</p>
+      <ImportPanel key={album.revision.id} album={album} baseId={album.revision.id} onImported={afterImport} />
+    </main> : old ? <CompareDesk key={revision.id} old={old} revision={revision} /> : (
+      <ReviewDesk key={revision.id} album={album} revision={revision} rename={<Rename album={album} update={setAlbum} />} />
+    )}
+  </>;
 }
 
 function useLocationSave(albumId: string, revisionId: string, selectedId: string | null, initial: Location | null) {

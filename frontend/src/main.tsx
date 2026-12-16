@@ -159,7 +159,7 @@ function App() {
         <nav className="breadcrumbs" aria-label="当前位置">
           <a href="#/" aria-current={!version && !albumId && !servicePage ? 'page' : undefined}>图册</a>
           {version && <><span aria-hidden="true">/</span><span aria-current="page">{CAMPUS_NAME}</span></>}
-          {albumId && <><span aria-hidden="true">/</span><span aria-current="page">第一稿工作区</span></>}
+          {albumId && <><span aria-hidden="true">/</span><span aria-current="page">图纸工作区</span></>}
           {servicePage && <><span aria-hidden="true">/</span><span aria-current="page">服务状态</span></>}
         </nav>
         <a className={`service-link status ${connection.state}`} href="#/service" aria-label={`本地后端：${statusText[connection.state]}，查看服务状态`}>{statusText[connection.state]}</a>
