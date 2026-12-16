@@ -33,13 +33,25 @@ npm.cmd --prefix frontend run dev
 
 ## openEuler 验证步骤
 
-先将工程源码和已在 Windows 构建好的 `frontend/dist/` 放到 VM 的独立目录。用 Windows 生成静态文件时，VM 只需要 Python、uv，以及支持 PNG 的系统 libvips。已锁定的 `imaging` 额外依赖提供 pyvips Python 绑定。以下命令从 VM 的工程根目录运行。
+先将工程源码和已在 Windows 构建好的 `frontend/dist/` 解包到 VM 的独立磁盘目录。`/tmp` 可能挂载为 tmpfs，验证真实磁盘写入时可先用 `findmnt -T /var/tmp` 检查目录类型，再用 `mktemp -d /var/tmp/haoli-p0.XXXXXXXX` 创建验证目录。
+
+VM 需要 Python 3.10 或更高版本及 uv。如果 VM 没有 uv，可在隔离的工具环境中安装本轮使用的版本。首次安装需要访问包源。
 
 ```sh
-uv sync --locked --no-dev --extra imaging
-uv run --locked --no-dev --extra imaging python -m scripts.check_environment
-uv run --locked --no-dev --extra imaging python -m scripts.png_smoke
-uv run --locked --no-dev --extra imaging python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+tools_dir=$(mktemp -d)
+python3 -m venv "$tools_dir"
+"$tools_dir/bin/python" -m pip install uv==0.13.16
+export PATH="$tools_dir/bin:$PATH"
+```
+
+以下命令从 VM 的工程根目录运行。`imaging-binary` 从预编译 wheel 安装锁定版本的 libvips，并安装对应的 pyvips 绑定。已有支持 PNG 的系统 libvips 时，可将 `IMAGING_EXTRA` 设为 `imaging`。
+
+```sh
+IMAGING_EXTRA=imaging-binary
+uv sync --locked --no-dev --extra "$IMAGING_EXTRA"
+uv run --locked --offline --no-dev --extra "$IMAGING_EXTRA" python -m scripts.check_environment
+TMPDIR="$PWD" uv run --locked --offline --no-dev --extra "$IMAGING_EXTRA" python -m scripts.png_smoke
+uv run --locked --offline --no-dev --extra "$IMAGING_EXTRA" python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 Windows 另开终端建立 SSH 转发，将 `VM_USER` 和 `VM_HOST` 换为实际用户和地址。如果使用别的本地端口，浏览器地址也需要对应修改。

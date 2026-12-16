@@ -9,6 +9,7 @@ dependencies = [
 
 [project.optional-dependencies]
 imaging = ["pyvips==3.2.0"]
+imaging-binary = ["pyvips==3.2.0", "pyvips-binary==8.18.8"]
 
 [dependency-groups]
 dev = [
