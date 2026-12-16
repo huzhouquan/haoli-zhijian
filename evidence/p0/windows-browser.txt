@@ -1,0 +1,12 @@
+Production HTTP health: {"status":"ok","version":"0.1.0","capabilities":{"sqlite":{"available":true,"detail":"SQLite 3.35.5"},"vips_png":{"available":false,"detail":"无法加载 pyvips 或 libvips"}}}
+
+> dev
+> vite
+
+
+  VITE v8.4.4  ready in 136 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+Development: browser rendered live health through the Vite proxy.
+Production Chrome 1440×900: online → actual process stopped → offline → actual process restarted → online (same page).
+Requests went only to the two local origins; no uncaught page errors.

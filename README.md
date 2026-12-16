@@ -1,0 +1,69 @@
+# 毫厘之间
+
+面向 openEuler 低内存环境的超大幅图纸改版校对应用。
+
+本项目参加 2026 年全国大学生计算机系统能力大赛操作系统设计赛华东区域赛，属于 OS 应用开发赛道第二方向「基于开源操作系统开发应用程序」，采用自主开发路线。题目聚焦同尺寸、同坐标系的无损 RGB PNG 图纸，计划支持大图分块浏览、跨稿差异定位和校对交接。
+
+应用供单人使用，后端在本机或 openEuler VM 上运行，浏览器通过回环地址访问，运行时无需外网。P0 版本提供服务健康页，显示后端版本、SQLite 和 libvips PNG 能力，并在已打开的页面中自动检测离线和恢复。
+
+## Windows 快速启动
+
+在 `project` 工程根目录运行以下命令。需要 Python 3.10 或更高版本、[uv](https://docs.astral.sh/uv/getting-started/installation/) 和 Node.js 22.12+ 的 22.x 版本或 Node.js 24+。首次安装依赖需要访问包源。Windows PowerShell 使用 `npm.cmd`。
+
+```powershell
+uv sync --locked
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+打开 [生产健康页](http://127.0.0.1:8000/)。后端健康接口在 [`/api/health`](http://127.0.0.1:8000/api/health)。生产模式下 FastAPI 直接托管 `frontend/dist/`，用 `Ctrl+C` 停止服务。保留已打开的页面可观察离线提示，重新执行启动命令可观察自动恢复。
+
+开发时在两个终端分别运行，同样从工程根目录执行。
+
+```powershell
+uv run --locked python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend
+```
+
+```powershell
+npm.cmd --prefix frontend run dev
+```
+
+打开 [开发健康页](http://127.0.0.1:5173/)。Vite 将 `/api` 转发到 `127.0.0.1:8000`，开发资源和生产资源都从本机加载。
+
+## openEuler 验证步骤
+
+先将工程源码和已在 Windows 构建好的 `frontend/dist/` 放到 VM 的独立目录。用 Windows 生成静态文件时，VM 只需要 Python、uv，以及支持 PNG 的系统 libvips。已锁定的 `imaging` 额外依赖提供 pyvips Python 绑定。以下命令从 VM 的工程根目录运行。
+
+```sh
+uv sync --locked --no-dev --extra imaging
+uv run --locked --no-dev --extra imaging python -m scripts.check_environment
+uv run --locked --no-dev --extra imaging python -m scripts.png_smoke
+uv run --locked --no-dev --extra imaging python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Windows 另开终端建立 SSH 转发，将 `VM_USER` 和 `VM_HOST` 换为实际用户和地址。如果使用别的本地端口，浏览器地址也需要对应修改。
+
+```powershell
+ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:18000:127.0.0.1:8000 VM_USER@VM_HOST
+```
+
+打开 [转发后的健康页](http://127.0.0.1:18000/)。保留页面和转发会话，停止再重启 VM 上的后端，观察页面状态变化。
+
+## 验证命令
+
+```powershell
+uv run --locked python -m pytest
+npm.cmd --prefix frontend run build
+uv run --locked python -X utf8 -m scripts.check_environment
+```
+
+- `pytest` 验证健康接口状态、版本、缓存控制和能力字段。`build` 先进行 TypeScript 检查，再生成生产静态文件。成功退出码为 `0`。
+- `check_environment` 输出环境 JSON，退出码 `0` 表示报告成功生成。每项的探测结论以报告内容为准。
+- `png_smoke` 通过临时目录验证 3×2 RGB PNG 解码、2×2 切块、落盘和逐字节回读，成功退出码为 `0`。缺少 pyvips、libvips 或 PNG 支持时退出非零。
+- 保存好的前端静态文件和已同步的 Python 环境可以离线启动。uv 可加上 `--offline` 使用本地缓存，或使用虚拟环境里的 Python 直接启动后端。
+
+## 项目记录
+
+- [项目计划书](./项目计划书.md) · [开发记录](./docs/development.md) · [AI 使用记录](./docs/ai-log.md)
+- 源码许可拟选 Apache-2.0，文档拟用 CC BY-SA 4.0。待团队确认后补充正式许可文件。

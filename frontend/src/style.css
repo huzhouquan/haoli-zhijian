@@ -1,0 +1,107 @@
+:root {
+  color-scheme: light;
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  color: #202c2a;
+  background: #f5f4ef;
+  font-synthesis: none;
+  line-height: 1.6;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding-inline: clamp(20px, 5vw, 72px);
+  border-bottom: 1px solid #d8ddd6;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.registration-mark {
+  width: 24px;
+  height: 24px;
+  color: #18594b;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    radial-gradient(circle, transparent 6px, currentColor 6px 7px, transparent 7px);
+}
+
+main {
+  width: min(100% - 40px, 700px);
+  margin: clamp(48px, 13vh, 120px) auto 48px;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.service-card {
+  border: 1px solid #d8ddd6;
+  border-top: 3px solid #18594b;
+  border-radius: 6px;
+  background: #fffefa;
+}
+
+.service-header, .detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.service-header h2 { margin: 0; font-size: 18px; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  color: #52605b;
+  font-weight: 700;
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.online, .available { color: #18594b; }
+.offline, .unavailable { color: #963c2c; }
+
+.details { margin: 0; }
+
+.detail-row, .service-message { border-top: 1px solid #e4e6df; }
+
+.detail-row dt { flex-shrink: 0; font-weight: 600; }
+
+.detail-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.capability-detail, .service-message { color: #52605b; }
+
+.service-message { margin: 0; padding: 16px 24px; }
+
+@media (max-width: 460px) {
+  .service-header, .detail-row, .service-message { padding-inline: 16px; }
+}

@@ -1,0 +1,28 @@
+{
+  "os": "Windows-10-10.0.22631-SP0",
+  "kernel": "10.0.22631",
+  "architecture": "AMD64",
+  "logical_cpus": 32,
+  "ram_bytes": null,
+  "project_filesystem": {
+    "total_bytes": 725848420352,
+    "free_bytes": 315284496384
+  },
+  "python": "3.10.2",
+  "sqlite": {
+    "status": "可用",
+    "detail": "SQLite 3.35.5"
+  },
+  "libvips_png": {
+    "status": "不可用",
+    "detail": "无法加载 pyvips 或 libvips"
+  },
+  "cgroup_v2": {
+    "status": "未测",
+    "detail": "此检查需要 Linux"
+  },
+  "memory_psi": {
+    "status": "未测",
+    "detail": "此检查需要 Linux"
+  }
+}
