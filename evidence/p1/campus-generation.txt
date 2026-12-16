@@ -1,0 +1,19 @@
+Seed: 20261217. Both independent runs matched SHA-256 for each PNG.
+
+2048x2048  campus-v1.png  c1e0c5c3a39ead63fba70dba1284cd650f930251c3d127c4e67faf2f9e9a1eec
+2048x2048  campus-v2.png  dc18ea7fa89be0b41a0e277839106063d8566865255f1cb2726f40aa509e029c
+2048x2048  campus-v3.png  4ca9ac9147ca14a99cfa4e7cac3ac18a38bcf9749893536a30de8c42206b9e02
+1 -> 2  room  bbox=[838, 762, 850, 777]  changed_pixels=94  tiles=1
+1 -> 2  route  bbox=[470, 1244, 671, 1360]  changed_pixels=6240  tiles=2
+2 -> 3  arrow  bbox=[1330, 1042, 1385, 1097]  changed_pixels=1249  tiles=1
+2 -> 3  legend  bbox=[1656, 1402, 1750, 1457]  changed_pixels=1761  tiles=1
+Every pixel outside the authored edit windows is unchanged.
+
+16384x16384  campus-v1.png  791c2cb0736c05a0810acedcf53f1c4d22066f46dbf38a1fa1000f1152cfc76f
+16384x16384  campus-v2.png  c89b4e5be3a8d92681f8c8de62b53d57efb728f73ccaa446c529f731a8c0f7c2
+16384x16384  campus-v3.png  95b421303d91f9dd0a9766a17f99fb6b66ddf37b6502050755bd60bb03987678
+1 -> 2  room  bbox=[6713, 6093, 6797, 6216]  changed_pixels=2456  tiles=2
+1 -> 2  route  bbox=[3753, 9945, 5367, 10873]  changed_pixels=408936  tiles=11
+2 -> 3  arrow  bbox=[10640, 8336, 11073, 8769]  changed_pixels=75166  tiles=3
+2 -> 3  legend  bbox=[13248, 11216, 13996, 11649]  changed_pixels=96665  tiles=4
+Every pixel outside the authored edit windows is unchanged.

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from backend.capabilities import Capability, check_sqlite, check_vips_png
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 
@@ -56,6 +56,7 @@ def serve_frontend() -> FileResponse:
     return FileResponse(index, headers={"Cache-Control": "no-cache"})
 
 
-assets = FRONTEND_DIST / "assets"
-if assets.is_dir():
-    app.mount("/assets", StaticFiles(directory=assets), name="assets")
+for name in ("assets", "samples"):
+    directory = FRONTEND_DIST / name
+    if directory.is_dir():
+        app.mount(f"/{name}", StaticFiles(directory=directory), name=name)
