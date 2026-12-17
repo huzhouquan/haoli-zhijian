@@ -1,0 +1,278 @@
+{
+  "commit": "e60d1833e645235a5f08bb43c719d335021317c7",
+  "started": "2026-12-17T03:24:46.811Z",
+  "limit": 512,
+  "start": {
+    "memory": {
+      "version": 1,
+      "current": 131088384,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 0,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {},
+    "session": null
+  },
+  "chrome": "159.0.8154.58",
+  "service": {
+    "status": "ok",
+    "version": "0.7.0",
+    "capabilities": {
+      "sqlite": {
+        "available": true,
+        "detail": "SQLite 3.42.0"
+      },
+      "vips_png": {
+        "available": true,
+        "detail": "libvips 8.18.8 支持 PNG 读写"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "filename": "campus-v1.png",
+      "state": "ready",
+      "error": null,
+      "upload_to_ready_ms": 10808.6453,
+      "sha256": "472008e9587c157b16ddf2f387973a21422579b411f044b33b4d2790f613bcdb",
+      "source_bytes": 4293498,
+      "metrics": {
+        "engine_seconds": 10.143,
+        "engine_peak_rss": 178184192,
+        "vips_cache_limit_bytes": 33554432,
+        "output_bytes": 16749619,
+        "elapsed_seconds": 10.461,
+        "sampled_staging_peak_bytes": 16873149,
+        "engine_cgroup": [
+          "13:blkio:/",
+          "12:misc:/",
+          "11:cpu,cpuacct:/system.slice/haoli-p5-1000.service",
+          "10:perf_event:/",
+          "9:net_cls,net_prio:/",
+          "8:devices:/system.slice/haoli-p5-1000.service",
+          "7:memory:/system.slice/haoli-p5-1000.service",
+          "6:cpuset:/",
+          "5:rdma:/",
+          "4:hugetlb:/",
+          "3:freezer:/",
+          "2:pids:/system.slice/haoli-p5-1000.service",
+          "1:name=systemd:/system.slice/haoli-p5-1000.service"
+        ]
+      },
+      "pixel_sha256": "b352a48b2721aa37e845539466884227187a9df7e8ead02972aa363290d0a20e"
+    },
+    {
+      "filename": "campus-v2.png",
+      "state": "ready",
+      "error": null,
+      "upload_to_ready_ms": 9583.560600000003,
+      "sha256": "e8d6f56341562a63d222fd5f241ffeeafc183b7445cc21012890ee4ecbcbc1db",
+      "source_bytes": 4295160,
+      "metrics": {
+        "engine_seconds": 9.059,
+        "engine_peak_rss": 159227904,
+        "vips_cache_limit_bytes": 33554432,
+        "output_bytes": 16752501,
+        "elapsed_seconds": 9.285,
+        "sampled_staging_peak_bytes": 16876030,
+        "engine_cgroup": [
+          "13:blkio:/",
+          "12:misc:/",
+          "11:cpu,cpuacct:/system.slice/haoli-p5-1000.service",
+          "10:perf_event:/",
+          "9:net_cls,net_prio:/",
+          "8:devices:/system.slice/haoli-p5-1000.service",
+          "7:memory:/system.slice/haoli-p5-1000.service",
+          "6:cpuset:/",
+          "5:rdma:/",
+          "4:hugetlb:/",
+          "3:freezer:/",
+          "2:pids:/system.slice/haoli-p5-1000.service",
+          "1:name=systemd:/system.slice/haoli-p5-1000.service"
+        ]
+      },
+      "pixel_sha256": "2beb85693c2b332e99c09a383c753703077f174edd427a6a6a63d04d3e7a8aaf",
+      "changed_tiles": [
+        [
+          13,
+          11
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          7,
+          19
+        ],
+        [
+          8,
+          19
+        ],
+        [
+          9,
+          19
+        ],
+        [
+          10,
+          19
+        ],
+        [
+          7,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          9,
+          20
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          7,
+          21
+        ],
+        [
+          8,
+          21
+        ],
+        [
+          9,
+          21
+        ]
+      ],
+      "pixels": 411392
+    },
+    {
+      "filename": "campus-v3.png",
+      "state": "ready",
+      "error": null,
+      "upload_to_ready_ms": 9082.060000000001,
+      "sha256": "81d38fc5daa6eeb7fa088bcbfa47d16f0a623b294ed19d415ba3dd8f144350ba",
+      "source_bytes": 4299356,
+      "metrics": {
+        "engine_seconds": 8.624,
+        "engine_peak_rss": 159621120,
+        "vips_cache_limit_bytes": 33554432,
+        "output_bytes": 16760254,
+        "elapsed_seconds": 8.814,
+        "sampled_staging_peak_bytes": 16883783,
+        "engine_cgroup": [
+          "13:blkio:/",
+          "12:misc:/",
+          "11:cpu,cpuacct:/system.slice/haoli-p5-1000.service",
+          "10:perf_event:/",
+          "9:net_cls,net_prio:/",
+          "8:devices:/system.slice/haoli-p5-1000.service",
+          "7:memory:/system.slice/haoli-p5-1000.service",
+          "6:cpuset:/",
+          "5:rdma:/",
+          "4:hugetlb:/",
+          "3:freezer:/",
+          "2:pids:/system.slice/haoli-p5-1000.service",
+          "1:name=systemd:/system.slice/haoli-p5-1000.service"
+        ]
+      },
+      "pixel_sha256": "5ba9c96a483e54791e5f6bcf5eb7bacf3a83a95b7544cd4289bd1a49ca176166",
+      "changed_tiles": [
+        [
+          20,
+          16
+        ],
+        [
+          21,
+          16
+        ],
+        [
+          21,
+          17
+        ],
+        [
+          26,
+          21
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          26,
+          22
+        ],
+        [
+          27,
+          22
+        ]
+      ],
+      "pixels": 171831
+    }
+  ],
+  "errors": [],
+  "cache": "HTTP off, fresh application lane per strategy/track, OS page cache retained",
+  "previous_errors": [
+    "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('轨迹', { exact: true })\u001b[22m\n"
+  ],
+  "before": {
+    "data": "7300c91978edc10d25538fa0f0f73a993ff1fb556a78493caa7e719628f801c6",
+    "html": "c83826dbf8f542665127641670186e6229606333dc8c59fad29f71fbfd3b03d9"
+  },
+  "D": {
+    "status": "unavailable",
+    "reason": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+  },
+  "after": {
+    "data": "7300c91978edc10d25538fa0f0f73a993ff1fb556a78493caa7e719628f801c6",
+    "html": "c83826dbf8f542665127641670186e6229606333dc8c59fad29f71fbfd3b03d9"
+  },
+  "finished": "2026-12-17T03:27:22.423Z",
+  "end": {
+    "memory": {
+      "version": 1,
+      "current": 147537920,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 380612,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {
+      "queue_peak": 20,
+      "running_peak": 4,
+      "queue_ms": 13889,
+      "reads": 1320,
+      "read_bytes": 11636418,
+      "cache_peak": 3166366,
+      "requests": 7200,
+      "primed": 315,
+      "hits": 6852
+    },
+    "session": null
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "captures": [
+    {
+      "name": "loading",
+      "time": "2026-12-17T06:20:26.988Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "empty",
+      "time": "2026-12-17T06:20:28.112Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "upload",
+      "time": "2026-12-17T06:20:28.494Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "cancelled",
+      "time": "2026-12-17T06:20:28.756Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "failed",
+      "time": "2026-12-17T06:20:29.785Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "recent",
+      "time": "2026-12-17T06:20:31.613Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "draft-restored",
+      "time": "2026-12-17T06:20:32.091Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "linked",
+      "time": "2026-12-17T06:20:32.644Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "waiting",
+      "time": "2026-12-17T06:20:33.955Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "missing",
+      "time": "2026-12-17T06:20:34.659Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "split-1366",
+      "time": "2026-12-17T06:20:35.444Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0,
+      "centerErrors": [
+        0.011048543456039806,
+        0.011048543456039806
+      ]
+    },
+    {
+      "name": "split-1920",
+      "time": "2026-12-17T06:20:36.128Z",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "overflow": 0,
+      "centerErrors": [
+        0.0078125,
+        0.0078125
+      ]
+    },
+    {
+      "name": "split-1093",
+      "time": "2026-12-17T06:20:36.745Z",
+      "width": 1093,
+      "height": 614,
+      "dpr": 1.25,
+      "overflow": 0,
+      "centerErrors": [
+        0.0078125,
+        0.011048543456039806
+      ]
+    },
+    {
+      "name": "split-1440",
+      "time": "2026-12-17T06:20:37.421Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0,
+      "centerErrors": [
+        0.0078125,
+        0.011048543456039806
+      ]
+    },
+    {
+      "name": "wipe",
+      "time": "2026-12-17T06:20:38.081Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "collapsed",
+      "time": "2026-12-17T06:20:38.405Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "awaiting",
+      "time": "2026-12-17T06:20:39.845Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "confirmation-blocked",
+      "time": "2026-12-17T06:20:41.749Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "carry-chain",
+      "time": "2026-12-17T06:20:42.044Z",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "fallback",
+      "time": "2026-12-17T06:20:42.879Z",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "lab-cancel",
+      "time": "2026-12-17T06:20:43.283Z",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "handoff-restored",
+      "time": "2026-12-17T06:20:44.886Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "print",
+      "time": "2026-12-17T06:20:45.209Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    },
+    {
+      "name": "print-note",
+      "time": "2026-12-17T06:20:45.442Z",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "overflow": 0
+    }
+  ],
+  "injected": [
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile"
+  ],
+  "expired": [
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期"
+  ],
+  "unexpected": []
+}

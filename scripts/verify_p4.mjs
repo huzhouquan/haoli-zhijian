@@ -16,7 +16,8 @@ const chromePath = process.env.CHROME_PATH ?? (process.platform === 'win32'
   ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/chromium');
 const python = process.env.PYTHON_EXE ?? (process.platform === 'win32'
   ? '.venv/Scripts/python.exe' : '.venv/bin/python');
-const evidence = process.env.P4_EVIDENCE_DIR ?? 'evidence/p4';
+const screens = process.env.P6_SCREENS === '1' ? await import('./p6_screens.mjs') : null;
+const evidence = process.env.P4_EVIDENCE_DIR ?? (screens ? 'evidence/p6/three' : 'evidence/p4');
 const samples = 'frontend/public/samples/campus';
 await fs.mkdir('.verification', { recursive: true });
 await fs.mkdir(evidence, { recursive: true });
@@ -64,8 +65,9 @@ async function stopService() {
 
 async function openBrowser() {
   browser = await chromium.launch({ executablePath: chromePath, headless: true });
-  page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, deviceScaleFactor: 1 });
+  page = await browser.newPage(screens ? { viewport: null } : { viewport: { width: 1440, height: 1050 }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(12000);
+  if (screens) await screens.setup(page, origin, evidence);
   page.on('pageerror', failure => errors.push(failure.message));
   page.on('request', request => {
     if (request.url().startsWith('http')) origins.add(new URL(request.url()).origin);
@@ -123,9 +125,11 @@ try {
   await startService();
   await openBrowser();
   await page.goto(origin);
+  await screens?.empty();
   await page.getByRole('button', { name: '新建图册' }).click();
   await page.getByLabel('图册名称').fill('校园导览图 · 三稿校对交接');
   await page.getByRole('button', { name: '创建图册' }).click();
+  await screens?.imports(samples);
   await page.getByLabel('选择 PNG 图稿').setInputFiles(`${samples}/campus-v1.png`);
   await gridButton(3, 0).waitFor();
   const route = page.url();
@@ -136,17 +140,20 @@ try {
     await page.getByRole('button', { name: '确认当前分段', exact: true }).click();
     await state(col, row, 'confirmed');
   }
+  await screens?.notes(gridButton);
   await handoff().getByRole('button', { name: '框选关联', exact: true }).click();
   await box([650, 650], [730, 720]);
   await handoff().getByText('请拖动框选第二处区域。', { exact: true }).waitFor();
   await box([1660, 1640], [1765, 1730]);
   await handoff().getByRole('button', { name: '保存关联' }).click();
   await handoff().getByRole('button', { name: '解除关联' }).waitFor();
+  await screens?.shot('linked');
   log('Draft 1: imported from an empty album, confirmed two cells at original size, and drew two linked rectangles.');
 
   await importNext(2);
   await state(3, 0, 'carried');
   await state(3, 3, 'recheck');
+  await screens?.compare((await api(`/albums/${albumId}`)).revisions);
   await gridButton(3, 3).click();
   await handoff().getByText('远端关联', { exact: false }).waitFor();
   await enterCell(0, 0);
@@ -164,6 +171,7 @@ try {
   await handoff().getByLabel('问题处理说明').fill(comment);
   await handoff().getByRole('button', { name: '退回修改' }).click();
   await state(2, 0, 'awaiting_reply');
+  await screens?.shot('awaiting');
   log('Draft 2: a remote linked cell lost eligibility. Four drawn original-size split segments confirmed one cell; a returned issue stayed independent.');
 
   await importNext(3);
@@ -173,14 +181,16 @@ try {
   assert.equal(await count('carried').textContent(), '2');
   assert.equal(await count('confirmed').textContent(), '0');
   assert.equal(await confirm.isDisabled(), true);
-  await page.screenshot({ path: path.join(evidence, 'confirmation-blocked.png') });
+  if (screens) await screens.shot('confirmation-blocked');
+  else await page.screenshot({ path: path.join(evidence, 'confirmation-blocked.png') });
   await gridButton(3, 0).click();
   await handoff().getByText(/第 1 稿 → 第 2 稿 → 第 3 稿/).waitFor();
   await page.getByRole('button', { name: '查看校对交接' }).click();
-  await page.screenshot({ path: path.join(evidence, 'handoff-restored.png') });
+  await screens?.shot('carry-chain');
   await handoff().getByRole('button', { name: '生成报告快照' }).click();
   await download('下载 HTML', 'campus-handoff.html');
   await download('下载 JSON', 'campus-handoff.json');
+  await screens?.lab();
   const report = JSON.parse(await fs.readFile(path.join(evidence, 'campus-handoff.json'), 'utf8'));
   const album = await api(`/albums/${albumId}`);
   const third = album.revision.id;
@@ -206,7 +216,8 @@ try {
   assert.deepEqual(await api(`/reports/${report.id}.json`), report);
   const regeneratedHtml = await (await fetch(`${origin}/api/reports/${report.id}.html`)).text();
   assert.equal(regeneratedHtml, await fs.readFile(path.join(evidence, 'campus-handoff.html'), 'utf8'));
-  await page.screenshot({ path: path.join(evidence, 'handoff-restored.png') });
+  if (screens) await screens.shot('handoff-restored');
+  else await page.screenshot({ path: path.join(evidence, 'handoff-restored.png') });
   log('Closed Chrome and stopped Uvicorn, then reopened both using the same SQLite directory. UI status, JSON and HTML matched the saved snapshot.');
 
   await stopService();
@@ -215,6 +226,7 @@ try {
   assert.ok((await page.locator('img').count()) > 0);
   assert.ok(await page.locator('img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)));
   assert.equal(await page.locator('script').count(), 0);
+  await screens?.finish();
   assert.match(await page.textContent('body'), /<标记> & 左侧道路/);
   const pdf = await page.pdf({ path: path.join(dataDir, 'print-check.pdf'), preferCSSPageSize: true, printBackground: true });
   assert.ok(pdf.length > 5000 && pdf.subarray(0, 4).toString() === '%PDF');

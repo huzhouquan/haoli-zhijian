@@ -1,0 +1,638 @@
+[
+  {
+    "strategy": "A",
+    "track": "cold",
+    "recorded_at": "2026-12-17T03:25:07.466Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 3912.6999999997206,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 7794.5,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 11722.799999999814,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 15595.799999999814,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 19507.299999999814,
+        "counters": null
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 134164480,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "B",
+    "track": "cold",
+    "recorded_at": "2026-12-17T03:25:27.914Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 3862.5,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1245,
+          "requests": 240,
+          "primed": 2,
+          "hits": 232
+        }
+      },
+      {
+        "elapsed_ms": 7812,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1245,
+          "requests": 480,
+          "primed": 2,
+          "hits": 472
+        }
+      },
+      {
+        "elapsed_ms": 11697.100000000093,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1245,
+          "requests": 720,
+          "primed": 2,
+          "hits": 712
+        }
+      },
+      {
+        "elapsed_ms": 15626.600000000093,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1245,
+          "requests": 960,
+          "primed": 2,
+          "hits": 952
+        }
+      },
+      {
+        "elapsed_ms": 19545.200000000186,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1245,
+          "requests": 1200,
+          "primed": 2,
+          "hits": 1192
+        }
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 138948608,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "C",
+    "track": "cold",
+    "recorded_at": "2026-12-17T03:25:48.525Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 3879,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1193,
+          "requests": 240,
+          "primed": 2,
+          "hits": 232
+        }
+      },
+      {
+        "elapsed_ms": 7723.399999999907,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1193,
+          "requests": 480,
+          "primed": 2,
+          "hits": 472
+        }
+      },
+      {
+        "elapsed_ms": 11636.100000000093,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1193,
+          "requests": 720,
+          "primed": 2,
+          "hits": 712
+        }
+      },
+      {
+        "elapsed_ms": 15490.899999999907,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1193,
+          "requests": 960,
+          "primed": 2,
+          "hits": 952
+        }
+      },
+      {
+        "elapsed_ms": 19371.600000000093,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 252,
+          "read_bytes": 2271231,
+          "queue_ms": 1193,
+          "requests": 1200,
+          "primed": 2,
+          "hits": 1192
+        }
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 140046336,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "A",
+    "track": "jumps",
+    "recorded_at": "2026-12-17T03:25:59.027Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 2018.1999999997206,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 3794.2999999998137,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 5865,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 7821.5,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 9592.599999999627,
+        "counters": null
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 138555392,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "B",
+    "track": "jumps",
+    "recorded_at": "2026-12-17T03:26:08.920Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 1783,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 4245,
+          "requests": 240,
+          "primed": 145,
+          "hits": 90
+        }
+      },
+      {
+        "elapsed_ms": 3493.2999999998137,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 4245,
+          "requests": 480,
+          "primed": 145,
+          "hits": 330
+        }
+      },
+      {
+        "elapsed_ms": 5367.899999999907,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 4245,
+          "requests": 720,
+          "primed": 145,
+          "hits": 570
+        }
+      },
+      {
+        "elapsed_ms": 7320.299999999814,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 4245,
+          "requests": 960,
+          "primed": 145,
+          "hits": 810
+        }
+      },
+      {
+        "elapsed_ms": 9059.599999999627,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 4245,
+          "requests": 1200,
+          "primed": 145,
+          "hits": 1050
+        }
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 144433152,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "C",
+    "track": "jumps",
+    "recorded_at": "2026-12-17T03:26:19.404Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 2050.899999999907,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5729,
+          "requests": 240,
+          "primed": 134,
+          "hits": 90
+        }
+      },
+      {
+        "elapsed_ms": 3812.7000000001863,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5729,
+          "requests": 480,
+          "primed": 134,
+          "hits": 330
+        }
+      },
+      {
+        "elapsed_ms": 5634,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5729,
+          "requests": 720,
+          "primed": 134,
+          "hits": 570
+        }
+      },
+      {
+        "elapsed_ms": 7712.399999999907,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5729,
+          "requests": 960,
+          "primed": 134,
+          "hits": 810
+        }
+      },
+      {
+        "elapsed_ms": 9696.5,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5729,
+          "requests": 1200,
+          "primed": 134,
+          "hits": 1050
+        }
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 147099648,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "A",
+    "track": "revisit",
+    "recorded_at": "2026-12-17T03:26:40.387Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 3884.7000000001863,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 7784,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 11660.900000000373,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 15518.600000000093,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 19378.5,
+        "counters": null
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 143065088,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "B",
+    "track": "revisit",
+    "recorded_at": "2026-12-17T03:27:00.665Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 3896.2999999998137,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 746,
+          "requests": 240,
+          "primed": 16,
+          "hits": 224
+        }
+      },
+      {
+        "elapsed_ms": 7817.5,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 746,
+          "requests": 480,
+          "primed": 16,
+          "hits": 464
+        }
+      },
+      {
+        "elapsed_ms": 11672.099999999627,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 746,
+          "requests": 720,
+          "primed": 16,
+          "hits": 704
+        }
+      },
+      {
+        "elapsed_ms": 15544.69999999972,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 746,
+          "requests": 960,
+          "primed": 16,
+          "hits": 944
+        }
+      },
+      {
+        "elapsed_ms": 19439.69999999972,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 746,
+          "requests": 1200,
+          "primed": 16,
+          "hits": 1184
+        }
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 146755584,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  },
+  {
+    "strategy": "C",
+    "track": "revisit",
+    "recorded_at": "2026-12-17T03:27:21.207Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 3900.2999999998137,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 731,
+          "requests": 240,
+          "primed": 16,
+          "hits": 224
+        }
+      },
+      {
+        "elapsed_ms": 7756.100000000093,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 731,
+          "requests": 480,
+          "primed": 16,
+          "hits": 464
+        }
+      },
+      {
+        "elapsed_ms": 11595.899999999907,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 731,
+          "requests": 720,
+          "primed": 16,
+          "hits": 704
+        }
+      },
+      {
+        "elapsed_ms": 15436.5,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 731,
+          "requests": 960,
+          "primed": 16,
+          "hits": 944
+        }
+      },
+      {
+        "elapsed_ms": 19311.899999999907,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 40,
+          "read_bytes": 380612,
+          "queue_ms": 731,
+          "requests": 1200,
+          "primed": 16,
+          "hits": 1184
+        }
+      }
+    ],
+    "memory": {
+      "version": 1,
+      "current": 147210240,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 252293120,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    }
+  }
+]
