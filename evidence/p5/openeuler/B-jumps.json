@@ -1,0 +1,219 @@
+{
+  "strategy": "B",
+  "track": "jumps",
+  "rows": [
+    {
+      "id": 33,
+      "status": "ready",
+      "left_ms": 38.10000000009313,
+      "right_ms": 38.10000000009313,
+      "pixel_signatures": [
+        "557c3083",
+        "608a6930"
+      ],
+      "target": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 256,
+        "y1": 256
+      }
+    },
+    {
+      "id": 34,
+      "status": "ready",
+      "left_ms": 48,
+      "right_ms": 48.10000000009313,
+      "pixel_signatures": [
+        "4640f0ca",
+        "973aa637"
+      ],
+      "target": {
+        "x0": 1536,
+        "y0": 1536,
+        "x1": 1792,
+        "y1": 1792
+      }
+    },
+    {
+      "id": 35,
+      "status": "ready",
+      "left_ms": 35.8000000002794,
+      "right_ms": 35.89999999990687,
+      "pixel_signatures": [
+        "5ae70729",
+        "e947ca42"
+      ],
+      "target": {
+        "x0": 1536,
+        "y0": 0,
+        "x1": 1792,
+        "y1": 256
+      }
+    },
+    {
+      "id": 36,
+      "status": "ready",
+      "left_ms": 37.5,
+      "right_ms": 31.399999999906868,
+      "pixel_signatures": [
+        "bdc98886",
+        "dfa90d04"
+      ],
+      "target": {
+        "x0": 0,
+        "y0": 1536,
+        "x1": 256,
+        "y1": 1792
+      }
+    },
+    {
+      "id": 37,
+      "status": "ready",
+      "left_ms": 47.799999999813735,
+      "right_ms": 55.299999999813735,
+      "pixel_signatures": [
+        "f76ce5b0",
+        "12678fad"
+      ],
+      "target": {
+        "x0": 1280,
+        "y0": 512,
+        "x1": 1536,
+        "y1": 768
+      }
+    },
+    {
+      "id": 38,
+      "status": "ready",
+      "left_ms": 42.299999999813735,
+      "right_ms": 54.39999999990687,
+      "pixel_signatures": [
+        "c90d2c6c",
+        "a2335870"
+      ],
+      "target": {
+        "x0": 256,
+        "y0": 1280,
+        "x1": 512,
+        "y1": 1536
+      }
+    },
+    {
+      "id": 39,
+      "status": "ready",
+      "left_ms": 36.10000000009313,
+      "right_ms": 42.200000000186265,
+      "pixel_signatures": [
+        "69bd6019",
+        "9679f1d1"
+      ],
+      "target": {
+        "x0": 1536,
+        "y0": 1024,
+        "x1": 1792,
+        "y1": 1280
+      }
+    },
+    {
+      "id": 40,
+      "status": "ready",
+      "left_ms": 36,
+      "right_ms": 36,
+      "pixel_signatures": [
+        "aafe3d20",
+        "26f68d6"
+      ],
+      "target": {
+        "x0": 512,
+        "y0": 512,
+        "x1": 768,
+        "y1": 768
+      }
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_ms": 22.699999999720603,
+      "memory_bytes": 82681856,
+      "cache_bytes": 0,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 266.10000000009313,
+      "memory_bytes": 82681856,
+      "cache_bytes": 537421,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 514.2999999998137,
+      "memory_bytes": 82681856,
+      "cache_bytes": 623873,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 639.1000000000931,
+      "memory_bytes": 82681856,
+      "cache_bytes": 623873,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    }
+  ],
+  "summary": {
+    "memory": {
+      "version": 1,
+      "current": 82681856,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 115720192,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 623873,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {
+      "queue_peak": 18,
+      "running_peak": 4,
+      "queue_ms": 900,
+      "reads": 80,
+      "read_bytes": 1618015,
+      "cache_peak": 623873,
+      "requests": 178,
+      "primed": 30,
+      "hits": 144
+    },
+    "session": {
+      "queue_peak": 16,
+      "reads": 32,
+      "read_bytes": 623873,
+      "queue_ms": 242,
+      "requests": 50,
+      "primed": 18,
+      "hits": 32
+    }
+  },
+  "revisions": [
+    "8c1c36e753644d1fa76706b041dfc150",
+    "9abf0ff49dc949f8b479546c2aaaac63"
+  ],
+  "browser_viewport": [
+    1440,
+    1000,
+    1
+  ],
+  "recorded_at": "2026-12-17T03:09:40.278Z"
+}

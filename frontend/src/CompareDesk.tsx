@@ -7,10 +7,18 @@ import type { Cell } from './HandoffPanel';
 import { Icon } from './icons';
 import { request } from './libraryApi';
 import type { Box, Revision } from './libraryApi';
+import { PairTileLoader } from './tileLoader';
+import type { Strategy } from './tileLoader';
 
 type Kind = 'pixel' | 'neighbor' | 'association' | 'full';
 type Item = { id: string; kind: Kind; title: string; bounds: [number, number, number, number]; pixels: number | null };
 type Piece = Box & { col: number; row: number };
+export type ProbeStop = { id: number; target: Box };
+export type ProbeResult = { id: number; status: 'ready' | 'failed'; left_ms: number | null; right_ms: number | null;
+  pixel_signatures: string[] };
+type Probe = { stop: ProbeStop | null; result: (value: ProbeResult) => void; session: (id: string) => void };
+type ActiveProbe = { id: number; target: Piece; generation: number; started: number;
+  left_ms: number | null; right_ms: number | null };
 type Compared = {
   old_id: string; new_id: string; version: string | null; state: 'unverified' | 'aligned' | 'full';
   reason: string; changed_tiles: [number, number][]; items: Item[]; confirmed: { id: number; item: string; col: number; row: number }[];
@@ -64,7 +72,25 @@ function samePane(paint: Painted | null, pane: Element | null | undefined) {
   return Math.abs(bounds.width - paint.width) < 0.25 && Math.abs(bounds.height - paint.height) < 0.25;
 }
 
-export function CompareDesk({ old, revision, editable }: { old: Revision; revision: Revision; editable: boolean }) {
+function pixelSignature(pane: Element | null | undefined, piece: Piece) {
+  const canvas = pane?.querySelector('canvas');
+  const context = canvas?.getContext('2d');
+  const width = pane?.getBoundingClientRect().width ?? 0;
+  if (!canvas || !context || width <= 0) return '';
+  const density = window.devicePixelRatio || 1;
+  // The inset avoids sampling the neighboring tile at fractional canvas CSS boundaries.
+  const span = (length: number) => Math.max(1, Math.floor((length - Math.min(6, Math.floor(length / 2))) * density));
+  const w = span(piece.x1 - piece.x0);
+  const h = span(piece.y1 - piece.y0);
+  const bytes = context.getImageData(Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h).data;
+  let hash = 2166136261;
+  for (let index = 0; index < bytes.length; index++) hash = Math.imul(hash ^ bytes[index], 16777619);
+  return (hash >>> 0).toString(16);
+}
+
+export function CompareDesk({ old, revision, editable, strategy = 'C', probe }: {
+  old: Revision; revision: Revision; editable: boolean; strategy?: Strategy; probe?: Probe;
+}) {
   const endpoint = `/comparisons/${revision.id}`;
   const [comparison, setComparison] = useState<Compared | null>(null);
   const comparisonRef = useRef<Compared | null>(null);
@@ -83,6 +109,16 @@ export function CompareDesk({ old, revision, editable }: { old: Revision; revisi
   const [selectedGrid, setSelectedGrid] = useState<Item>();
   const [handoffRefresh, setHandoffRefresh] = useState(0);
   const workbench = useRef<HTMLElement>(null);
+  const isolated = Boolean(probe);
+  const loader = useMemo(() => new PairTileLoader(strategy, isolated), [strategy, isolated]);
+  const [probeEpoch, setProbeEpoch] = useState(0);
+  const activeProbe = useRef<ActiveProbe | null>(null);
+  const probeCallbacks = useRef(probe);
+  probeCallbacks.current = probe;
+  useEffect(() => {
+    probeCallbacks.current?.session(loader.id);
+    return () => loader.close();
+  }, [loader]);
   const [part, setPart] = useState(0);
   const [retry, setRetry] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
@@ -127,16 +163,38 @@ export function CompareDesk({ old, revision, editable }: { old: Revision; revisi
     }
   }, [endpoint, old.id]);
 
+  const measure = useCallback((side: 'left' | 'right', frame: Painted, draft: Revision) => {
+    const check = activeProbe.current;
+    if (!check || check.generation !== frame.generation) return;
+    if (frame.failed) {
+      activeProbe.current = null;
+      probeCallbacks.current?.result({ id: check.id, status: 'failed', left_ms: check.left_ms,
+        right_ms: check.right_ms, pixel_signatures: [] });
+      return;
+    }
+    if (containsFrame(frame, check.generation, draft, check.target) !== '原图已呈现') return;
+    const key = side === 'left' ? 'left_ms' : 'right_ms';
+    check[key] ??= performance.now() - check.started;
+    if (check.left_ms === null || check.right_ms === null) return;
+    activeProbe.current = null;
+    const pixel_signatures = ['left', 'right'].map(name => pixelSignature(
+      viewport.current?.querySelector(`.pair-${name}`), check.target));
+    probeCallbacks.current?.result({ id: check.id, status: 'ready', left_ms: check.left_ms,
+      right_ms: check.right_ms, pixel_signatures });
+  }, []);
+
   const onLeft = useCallback((frame: Painted | null) => {
     if (frame && frame.generation !== epoch.current) return;
     leftRef.current = frame;
     setLeftFrame(previous => equalPaint(previous, frame) ? previous : frame);
-  }, []);
+    if (frame) measure('left', frame, old);
+  }, [measure, old]);
   const onRight = useCallback((frame: Painted | null) => {
     if (frame && frame.generation !== epoch.current) return;
     rightRef.current = frame;
     setRightFrame(previous => equalPaint(previous, frame) ? previous : frame);
-  }, []);
+    if (frame) measure('right', frame, revision);
+  }, [measure, revision]);
 
   const move = useCallback((next: Camera) => {
     invalidate();
@@ -148,6 +206,16 @@ export function CompareDesk({ old, revision, editable }: { old: Revision; revisi
     cameraRef.current = bounded;
     setCamera(bounded);
   }, [invalidate, revision.width, revision.height]);
+
+  useEffect(() => {
+    const stop = probe?.stop;
+    if (!stop) { activeProbe.current = null; return; }
+    const t = stop.target;
+    activeProbe.current = { id: stop.id, target: { ...t, col: Math.floor(t.x0 / PART), row: Math.floor(t.y0 / PART) },
+      generation: epoch.current + 1, started: performance.now(), left_ms: null, right_ms: null };
+    move({ x: (t.x0 + t.x1) / 2, y: (t.y0 + t.y1) / 2, zoom: 1 });
+    setProbeEpoch(epoch.current);
+  }, [move, probe?.stop]);
 
   const fit = useCallback(() => {
     const panes = viewport.current?.querySelectorAll('.pair-pane');
@@ -355,9 +423,9 @@ export function CompareDesk({ old, revision, editable }: { old: Revision; revisi
           <div className="pair-draft-titles"><span title={old.filename}>稿 {old.number} · {old.filename}</span><span title={revision.filename}>稿 {revision.number} · {revision.filename}</span></div>
           <div className={`pair-pictures pair-mode-${mode}`} ref={viewport} onPointerDown={beginDrag} onPointerMove={drag}
             onPointerUp={() => { pointer.current = null; }} onPointerCancel={() => { pointer.current = null; }}>
-            <ComparisonCanvas revision={old} camera={camera} generation={generation} mark={mark} selected={showOutline ? piece : undefined} outlines={outlines} side="left" onFrame={onLeft} onResize={resize} retry={retry} onRetry={retryTiles} />
+            <ComparisonCanvas revision={old} camera={camera} generation={generation} mark={mark} selected={showOutline ? piece : undefined} outlines={outlines} side="left" onFrame={onLeft} onResize={resize} retry={retry} onRetry={retryTiles} loader={loader} enabled={!probe || Boolean(probe.stop) && probeEpoch === generation} />
             <div className="right-wrap" style={mode === 'wipe' ? { clipPath: `inset(0 0 0 ${wipe}%)` } : undefined}>
-              <ComparisonCanvas revision={revision} camera={camera} generation={generation} mark={mark} selected={showOutline ? piece : undefined} outlines={outlines} side="right" onFrame={onRight} onResize={resize} retry={retry} onRetry={retryTiles} />
+              <ComparisonCanvas revision={revision} camera={camera} generation={generation} mark={mark} selected={showOutline ? piece : undefined} outlines={outlines} side="right" onFrame={onRight} onResize={resize} retry={retry} onRetry={retryTiles} loader={loader} enabled={!probe || Boolean(probe.stop) && probeEpoch === generation} />
             </div>
             {mode === 'wipe' && <div className="pair-divider" aria-hidden="true" style={{ left: `${wipe}%` }}
               onPointerDown={event => {
@@ -407,7 +475,7 @@ export function CompareDesk({ old, revision, editable }: { old: Revision; revisi
         </aside>
       </div>
     </section>
-    <HandoffPanel revision={revision} refresh={handoffRefresh} onOpenCell={openCell}
-      onIssuesChange={() => { invalidate(); load(); }} />
+    {!probe && <HandoffPanel revision={revision} refresh={handoffRefresh} onOpenCell={openCell}
+      onIssuesChange={() => { invalidate(); load(); }} />}
   </>;
 }

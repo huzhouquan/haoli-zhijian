@@ -14,8 +14,9 @@ from backend.handoff import router as handoff_api
 from backend.imports import Imports
 from backend.reports import router as report_api
 from backend.storage import Storage
+from backend.tile_work import TileWork, router as tile_work_api
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 
@@ -39,12 +40,14 @@ async def lifespan(app: FastAPI):
     lock = storage.lock_worker()
     try:
         storage.initialize()
+        tile_work = app.state.tile_work = TileWork(storage)
         imports = app.state.imports = Imports(storage)
         imports.start()
         try:
             yield
         finally:
             imports.close()
+            await tile_work.close()
     finally:
         lock.close()
 
@@ -61,6 +64,7 @@ app.include_router(api)
 app.include_router(comparison_api)
 app.include_router(handoff_api)
 app.include_router(report_api)
+app.include_router(tile_work_api)
 
 
 @app.get("/api/health", response_model=Health)

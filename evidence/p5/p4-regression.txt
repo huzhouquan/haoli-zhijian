@@ -1,0 +1,5 @@
+Draft 1: imported from an empty album, confirmed two cells at original size, and drew two linked rectangles.
+Draft 2: a remote linked cell lost eligibility. Four drawn original-size split segments confirmed one cell; a returned issue stayed independent.
+Draft 3: two valid origins, no new confirmations and one awaiting reply. No erroneous carry or release in the checked cells.
+Closed Chrome and stopped Uvicorn, then reopened both using the same SQLite directory. UI status, JSON and HTML matched the saved snapshot.
+The standalone HTML opened after the service stopped. Embedded PNG details, escaped text, and offline print-to-PDF passed.

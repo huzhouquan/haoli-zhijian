@@ -1,0 +1,211 @@
+{
+  "strategy": "A",
+  "track": "jumps",
+  "rows": [
+    {
+      "id": 25,
+      "status": "ready",
+      "left_ms": 19.200000000186265,
+      "right_ms": 25.100000000093132,
+      "pixel_signatures": [
+        "557c3083",
+        "608a6930"
+      ],
+      "target": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 256,
+        "y1": 256
+      }
+    },
+    {
+      "id": 26,
+      "status": "ready",
+      "left_ms": 46.299999999813735,
+      "right_ms": 46.299999999813735,
+      "pixel_signatures": [
+        "4640f0ca",
+        "973aa637"
+      ],
+      "target": {
+        "x0": 1536,
+        "y0": 1536,
+        "x1": 1792,
+        "y1": 1792
+      }
+    },
+    {
+      "id": 27,
+      "status": "ready",
+      "left_ms": 29.700000000186265,
+      "right_ms": 29.700000000186265,
+      "pixel_signatures": [
+        "5ae70729",
+        "e947ca42"
+      ],
+      "target": {
+        "x0": 1536,
+        "y0": 0,
+        "x1": 1792,
+        "y1": 256
+      }
+    },
+    {
+      "id": 28,
+      "status": "ready",
+      "left_ms": 30.100000000093132,
+      "right_ms": 36.10000000009313,
+      "pixel_signatures": [
+        "bdc98886",
+        "dfa90d04"
+      ],
+      "target": {
+        "x0": 0,
+        "y0": 1536,
+        "x1": 256,
+        "y1": 1792
+      }
+    },
+    {
+      "id": 29,
+      "status": "ready",
+      "left_ms": 41.89999999990687,
+      "right_ms": 41.89999999990687,
+      "pixel_signatures": [
+        "f76ce5b0",
+        "12678fad"
+      ],
+      "target": {
+        "x0": 1280,
+        "y0": 512,
+        "x1": 1536,
+        "y1": 768
+      }
+    },
+    {
+      "id": 30,
+      "status": "ready",
+      "left_ms": 55.5,
+      "right_ms": 37.60000000009313,
+      "pixel_signatures": [
+        "c90d2c6c",
+        "a2335870"
+      ],
+      "target": {
+        "x0": 256,
+        "y0": 1280,
+        "x1": 512,
+        "y1": 1536
+      }
+    },
+    {
+      "id": 31,
+      "status": "ready",
+      "left_ms": 39.89999999990687,
+      "right_ms": 46,
+      "pixel_signatures": [
+        "69bd6019",
+        "9679f1d1"
+      ],
+      "target": {
+        "x0": 1536,
+        "y0": 1024,
+        "x1": 1792,
+        "y1": 1280
+      }
+    },
+    {
+      "id": 32,
+      "status": "ready",
+      "left_ms": 23.699999999720603,
+      "right_ms": 36.10000000009313,
+      "pixel_signatures": [
+        "aafe3d20",
+        "26f68d6"
+      ],
+      "target": {
+        "x0": 512,
+        "y0": 512,
+        "x1": 768,
+        "y1": 768
+      }
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_ms": 25.600000000093132,
+      "memory_bytes": 85131264,
+      "cache_bytes": 0,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 261.90000000037253,
+      "memory_bytes": 85131264,
+      "cache_bytes": 0,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 544.7000000001863,
+      "memory_bytes": 82681856,
+      "cache_bytes": 0,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 631.4000000003725,
+      "memory_bytes": 82681856,
+      "cache_bytes": 0,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    }
+  ],
+  "summary": {
+    "memory": {
+      "version": 1,
+      "current": 82681856,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 115720192,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 0,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {
+      "queue_peak": 18,
+      "running_peak": 4,
+      "queue_ms": 658,
+      "reads": 48,
+      "read_bytes": 994142,
+      "cache_peak": 497071,
+      "requests": 128,
+      "primed": 12,
+      "hits": 112
+    },
+    "session": null
+  },
+  "revisions": [
+    "8c1c36e753644d1fa76706b041dfc150",
+    "9abf0ff49dc949f8b479546c2aaaac63"
+  ],
+  "browser_viewport": [
+    1440,
+    1000,
+    1
+  ],
+  "recorded_at": "2026-12-17T03:09:39.479Z"
+}

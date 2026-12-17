@@ -49,7 +49,7 @@ async function startService() {
     { windowsHide: true, stdio: 'inherit', env: { ...process.env, HAOLI_DATA_DIR: dataDir } });
   for (let attempt = 0; attempt < 60; attempt++) {
     const health = await api('/health').catch(() => null);
-    if (health?.version === '0.5.0') return;
+    if (health?.status === 'ok') return;
     await setTimeout(150);
   }
   throw Error('P4 service did not start');

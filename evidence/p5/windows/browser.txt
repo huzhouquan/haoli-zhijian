@@ -1,0 +1,11 @@
+{"strategy":"A","track":"cold","ready":8,"superseded":0,"median_ms":47.39999999990687,"hits":null,"requests":null,"cancelled":0,"obsolete_bytes":0,"max_queue":null,"memory_bytes":null}
+{"strategy":"B","track":"cold","ready":8,"superseded":0,"median_ms":43.699999999953434,"hits":56,"requests":64,"cancelled":0,"obsolete_bytes":0,"max_queue":18,"memory_bytes":null}
+{"strategy":"C","track":"cold","ready":8,"superseded":0,"median_ms":44.8499999998603,"hits":56,"requests":64,"cancelled":0,"obsolete_bytes":0,"max_queue":18,"memory_bytes":null}
+{"strategy":"A","track":"jumps","ready":8,"superseded":0,"median_ms":35.449999999953434,"hits":null,"requests":null,"cancelled":0,"obsolete_bytes":0,"max_queue":null,"memory_bytes":null}
+{"strategy":"B","track":"jumps","ready":8,"superseded":0,"median_ms":34.950000000186265,"hits":32,"requests":50,"cancelled":0,"obsolete_bytes":0,"max_queue":16,"memory_bytes":null}
+{"strategy":"C","track":"jumps","ready":8,"superseded":0,"median_ms":35.699999999953434,"hits":32,"requests":50,"cancelled":0,"obsolete_bytes":0,"max_queue":16,"memory_bytes":null}
+{"strategy":"A","track":"revisit","ready":8,"superseded":0,"median_ms":41.949999999953434,"hits":null,"requests":null,"cancelled":0,"obsolete_bytes":0,"max_queue":null,"memory_bytes":null}
+{"strategy":"B","track":"revisit","ready":8,"superseded":0,"median_ms":44.75,"hits":50,"requests":64,"cancelled":0,"obsolete_bytes":0,"max_queue":18,"memory_bytes":null}
+{"strategy":"C","track":"revisit","ready":8,"superseded":0,"median_ms":41.25,"hits":50,"requests":64,"cancelled":0,"obsolete_bytes":0,"max_queue":18,"memory_bytes":null}
+Matching original-pixel signatures at 16 distinct stops. Review and report data matched before and after.
+D: unavailable; no D measurements were collected.

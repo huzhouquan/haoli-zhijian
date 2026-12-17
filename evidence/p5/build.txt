@@ -1,0 +1,6 @@
+Windows · Node.js 24.18.0
+Command: npm.cmd --prefix frontend run build
+Exit code: 0
+
+tsc --noEmit passed.
+Vite v8.4.4 transformed 36 modules and built the production frontend.

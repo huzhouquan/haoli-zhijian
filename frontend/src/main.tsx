@@ -5,6 +5,7 @@ import { loadReview, saveReview } from './review';
 import { Collection, Workbench } from './Workbench';
 import { ImportedAlbum } from './ImportedReview';
 import { Library } from './Library';
+import { Laboratory } from './Laboratory';
 import './style.css';
 import './workspace.css';
 import './library.css';
@@ -143,6 +144,7 @@ function App() {
   const version = reviewRoute ? Number(reviewRoute[1]) as Version : null;
   const albumId = /^#\/album\/([0-9a-f]{32})$/.exec(route)?.[1];
   const servicePage = route === '#/service';
+  const laboratory = route === '#/lab';
 
   useEffect(() => {
     const updateRoute = () => setRoute(window.location.hash);
@@ -157,14 +159,15 @@ function App() {
       <header className="site-header">
         <a className="brand" href="#/" aria-label="毫厘之间 · 返回图册"><span className="registration-mark" aria-hidden="true" /><span>毫厘之间</span></a>
         <nav className="breadcrumbs" aria-label="当前位置">
-          <a href="#/" aria-current={!version && !albumId && !servicePage ? 'page' : undefined}>图册</a>
+          <a href="#/" aria-current={!version && !albumId && !servicePage && !laboratory ? 'page' : undefined}>图册</a>
           {version && <><span aria-hidden="true">/</span><span aria-current="page">{CAMPUS_NAME}</span></>}
           {albumId && <><span aria-hidden="true">/</span><span aria-current="page">图纸工作区</span></>}
           {servicePage && <><span aria-hidden="true">/</span><span aria-current="page">服务状态</span></>}
+          <a href="#/lab" aria-current={laboratory ? 'page' : undefined}>实验室</a>
         </nav>
         <a className={`service-link status ${connection.state}`} href="#/service" aria-label={`本地后端：${statusText[connection.state]}，查看服务状态`}>{statusText[connection.state]}</a>
       </header>
-      {servicePage ? <HealthStatus connection={connection} /> : version ? (
+      {servicePage ? <HealthStatus connection={connection} /> : laboratory ? <Laboratory /> : version ? (
         <Workbench version={version} review={review} setReview={setReview} persistent={persistent} />
       ) : albumId ? <ImportedAlbum key={albumId} id={albumId} /> : <Library><Collection review={review} /></Library>}
     </div>

@@ -1,0 +1,16 @@
+.laboratory { width: min(1380px, calc(100% - 2rem)); margin: 1.25rem auto 3rem; }
+.lab-header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-wrap: wrap; }
+.laboratory h1, .laboratory h2 { margin: 0; }
+.laboratory p { margin: .4rem 0 .75rem; overflow-wrap: anywhere; }
+.lab-card { border: 1px solid var(--border); background: var(--paper); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+.lab-card label { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; }
+.lab-card textarea, .lab-card select { font: inherit; padding: .4rem .55rem; border: 1px solid var(--border); min-width: 0; }
+.lab-card textarea { font-weight: normal; resize: vertical; }
+.lab-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-top: .65rem; }
+.lab-drawings { height: clamp(430px, 65vh, 720px); display: flex; border: 1px solid var(--border); background: var(--paper); }
+.lab-playing .compare-workbench { pointer-events: none; }
+.lab-table { overflow: auto; }
+.lab-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.lab-table th, .lab-table td { border-bottom: 1px solid var(--border); padding: .45rem .6rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lab-chart { max-width: 620px; margin: .85rem 0 0; }
+.lab-chart svg { display: block; width: 100%; color: var(--ink); font-size: 12px; }

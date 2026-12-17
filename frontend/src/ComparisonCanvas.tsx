@@ -1,6 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { Box, Revision } from './libraryApi';
 import { previewUrl } from './libraryApi';
+import { loadBitmap } from './tileLoader';
+import type { Coordinate, PairTileLoader } from './tileLoader';
 
 export type Camera = { x: number; y: number; zoom: number };
 export type PanelFrame = {
@@ -11,10 +13,9 @@ type Props = {
   revision: Revision; camera: Camera; generation: number; mark?: Box; selected?: Box;
   outlines: readonly Box[];
   side: 'left' | 'right'; onFrame: (painted: Painted | null) => void; onResize: () => void;
-  retry: number; onRetry: () => void;
+  retry: number; onRetry: () => void; loader: PairTileLoader; enabled: boolean;
 };
-type ImageTile = { url: string; x: number; y: number; width: number; height: number; col: number; row: number };
-const CACHE_LIMIT = 64;
+type ImageTile = { x: number; y: number; width: number; height: number; col: number; row: number };
 
 function localTiles(revision: Revision, box: Box, level: number) {
   const scale = 2 ** (revision.max_level - level);
@@ -25,7 +26,6 @@ function localTiles(revision: Revision, box: Box, level: number) {
       const x = col * size;
       const y = row * size;
       tiles.push({
-        url: `/api/revisions/${revision.id}/tiles/${level}/${col}/${row}.png`,
         x, y, col, row, width: Math.min(size, revision.width - x), height: Math.min(size, revision.height - y),
       });
     }
@@ -33,10 +33,10 @@ function localTiles(revision: Revision, box: Box, level: number) {
   return tiles;
 }
 
-export function ComparisonCanvas({ revision, camera, generation, mark, selected, outlines, side, onFrame, onResize, retry, onRetry }: Props) {
+export function ComparisonCanvas({ revision, camera, generation, mark, selected, outlines, side, onFrame, onResize, retry, onRetry, loader, enabled }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const cache = useRef(new Map<string, ImageBitmap>());
+  const thumbnail = useRef<{ bitmap: ImageBitmap | null; ready: Promise<void> } | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0, density: 1 });
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -56,9 +56,15 @@ export function ComparisonCanvas({ revision, camera, generation, mark, selected,
     return () => { observer.disconnect(); window.removeEventListener('resize', resize); };
   }, [onResize]);
 
-  useEffect(() => {
-    const bitmaps = cache.current;
-    return () => { for (const bitmap of bitmaps.values()) bitmap.close(); bitmaps.clear(); };
+  useLayoutEffect(() => {
+    const abort = new AbortController();
+    const preview = { bitmap: null as ImageBitmap | null, ready: Promise.resolve() };
+    preview.ready = loadBitmap(previewUrl(revision.id), abort.signal).then(bitmap => {
+      if (abort.signal.aborted) bitmap.close();
+      else preview.bitmap = bitmap;
+    }).catch(() => {});
+    thumbnail.current = preview;
+    return () => { abort.abort(); preview.bitmap?.close(); };
   }, [revision.id]);
 
   const { width, height, density } = size;
@@ -74,13 +80,18 @@ export function ComparisonCanvas({ revision, camera, generation, mark, selected,
     const visible = { x0: -left / zoom, y0: -top / zoom, x1: (width - left) / zoom, y1: (height - top) / zoom };
     const level = zoom >= 0.99
       ? revision.max_level : Math.max(0, Math.min(revision.max_level - 1, revision.max_level + Math.floor(Math.log2(zoom * density))));
-    const tiles = localTiles(revision, visible, level);
-    const thumbnail = previewUrl(revision.id);
-    const bitmaps = cache.current;
+    const tileDistance = ({ x, y, width, height }: ImageTile) =>
+      Math.abs((visible.x0 + visible.x1) / 2 - x - width / 2) + Math.abs((visible.y0 + visible.y1) / 2 - y - height / 2);
+    const tiles = localTiles(revision, visible, level).sort((a, b) => tileDistance(a) - tileDistance(b));
+    const ring = revision.tile_size * 2 ** (revision.max_level - level);
+    const nearby = localTiles(revision, {
+      x0: visible.x0 - ring, y0: visible.y0 - ring, x1: visible.x1 + ring, y1: visible.y1 + ring,
+    }, level).filter(tile => !tiles.some(value => tile.col === value.col && tile.row === value.row))
+      .sort((a, b) => tileDistance(a) - tileDistance(b)).slice(0, 24);
+    const coord = ({ col, row }: ImageTile): Coordinate => [level, col, row];
+    const bitmaps = new Map<ImageTile, ImageBitmap>();
     const abort = new AbortController();
-    const active = new Set(tiles.map(tile => tile.url));
-    active.add(thumbnail);
-    const missing = new Set<string>();
+    const missing = new Set<ImageTile>();
     let scheduled = 0;
     onFrame(null);
     setFailed(false);
@@ -92,18 +103,18 @@ export function ComparisonCanvas({ revision, camera, generation, mark, selected,
       ctx.imageSmoothingEnabled = zoom < 1;
       ctx.fillStyle = '#fcfbf2';
       ctx.fillRect(left, top, revision.width * zoom, revision.height * zoom);
-      const fallback = bitmaps.get(thumbnail);
+      const fallback = thumbnail.current?.bitmap;
       if (fallback) ctx.drawImage(fallback, left, top, revision.width * zoom, revision.height * zoom);
       const originals: [number, number][] = [];
       let present = 0;
       for (const tile of tiles) {
-        const bitmap = bitmaps.get(tile.url);
+        const bitmap = bitmaps.get(tile);
         if (!bitmap) continue;
         ctx.drawImage(bitmap, left + tile.x * zoom, top + tile.y * zoom, tile.width * zoom, tile.height * zoom);
         present++;
         if (level === revision.max_level) originals.push([tile.col, tile.row]);
       }
-      const error = tiles.some(tile => missing.has(tile.url));
+      const error = missing.size > 0;
       setLoading(!fallback && !present && !error);
       setFailed(error);
       setQuality(level === revision.max_level && present === tiles.length && present > 0 ? 'original' : 'preview');
@@ -111,35 +122,33 @@ export function ComparisonCanvas({ revision, camera, generation, mark, selected,
         frame: { revision_id: revision.id, level, zoom, bounds: visible, tiles: originals } });
     }
 
-    function lookup(url: string) {
-      const cached = bitmaps.get(url);
-      if (cached) { bitmaps.delete(url); bitmaps.set(url, cached); return; }
-      fetch(url, { signal: abort.signal, cache: retry ? 'reload' : 'default' })
-        .then(response => {
-          if (!response.ok) throw new Error(String(response.status));
-          return response.blob();
-        })
-        .then(createImageBitmap)
-        .then(bitmap => {
-          if (abort.signal.aborted) { bitmap.close(); return; }
-          bitmaps.set(url, bitmap);
-          for (const [key, image] of bitmaps) {
-            if (bitmaps.size <= CACHE_LIMIT) break;
-            if (!active.has(key)) { image.close(); bitmaps.delete(key); }
-          }
-        })
-        .catch(() => { if (!abort.signal.aborted) missing.add(url); })
-        .finally(() => {
-          if (!abort.signal.aborted) {
-            cancelAnimationFrame(scheduled);
-            scheduled = requestAnimationFrame(paint);
-          }
-        });
+    function repaint() {
+      if (!abort.signal.aborted) {
+        cancelAnimationFrame(scheduled);
+        scheduled = requestAnimationFrame(paint);
+      }
     }
-    for (const url of active) lookup(url);
+    void thumbnail.current?.ready.then(repaint);
+    if (enabled) void loader.prepare(side, generation, { revision: revision.id, visible: tiles.map(coord), nearby: nearby.map(coord) })
+      .then(() => {
+        if (abort.signal.aborted) return;
+        for (const tile of tiles) {
+          void loader.tile(generation, revision.id, coord(tile), abort.signal).then(bitmap => {
+            if (abort.signal.aborted) bitmap.close();
+            else bitmaps.set(tile, bitmap);
+          }).catch(() => { if (!abort.signal.aborted) missing.add(tile); }).finally(repaint);
+        }
+      }).catch(() => {
+        if (!abort.signal.aborted) for (const tile of tiles) missing.add(tile);
+        repaint();
+      });
     paint();
-    return () => { abort.abort(); cancelAnimationFrame(scheduled); };
-  }, [revision, width, height, density, left, top, camera.zoom, generation, onFrame, retry]);
+    return () => {
+      abort.abort();
+      cancelAnimationFrame(scheduled);
+      for (const image of bitmaps.values()) image.close();
+    };
+  }, [revision, width, height, density, left, top, camera.zoom, generation, onFrame, retry, loader, side, enabled]);
 
   function framePosition(box: Box) {
     return { left: left + box.x0 * camera.zoom, top: top + box.y0 * camera.zoom,

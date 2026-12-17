@@ -1,5 +1,28 @@
 # 开发记录
 
+## 2026-12-17 · P5 低内存调度与教学实验
+
+版本 `0.6.0`。基线和三条回放轨迹冻结于 `4ed073f`。生产双稿工作区使用 C，实验室提供 A–D、可复位预测、双侧原图等待、缓存命中、应用资源组曲线和逐站记录。 [基线](../evidence/p5/baseline.md) · [实验说明](./p5-experiment.md)
+
+| 验收项 | 实测结果 |
+|---|---|
+| P5.1–P5.2 · 可复现策略与有界队列 | A、B、C 使用相同画布和原图就绪判定。独立用例覆盖按实际字节淘汰、配对优先、去重、在途读取失效和迟到视口拒绝。openEuler 实测队列峰值 18、并发峰值 4、应用 PNG 字节缓存峰值 623,873 B。 [pytest](../evidence/p5/pytest.txt) · [汇总](../evidence/p5/openeuler/summary.json) |
+| P5.3–P5.4 · 实际限额与降级 | openEuler 的内存控制器实际限制为 536,870,912 B，后端与两个 PNG 导入子进程位于同一应用组。资源组峰值 115,720,192 B（110.4 MiB），`memory.failcnt=0`。当前为 cgroup v1 且没有内存 PSI，D 组标为无数据。压力分级和冷却逻辑经过单元测试。应用单元在实验后已释放。 [运行环境](../evidence/p5/openeuler/release.txt) · [限额实测](../evidence/p5/openeuler/scope-memory.txt) · [释放](../evidence/p5/openeuler/scope-released.txt) |
+| P5.5 · 实验室 | Windows Chrome 经 SSH 连接 openEuler，回放冷启动、连续跳转和反复回访，显示实测资源组曲线、配对时间和缓存。可切回预测任务重新实验，并下载逐站 JSON。 [回放截图](../evidence/p5/openeuler/lab-replay.png) · [D 不可用截图](../evidence/p5/openeuler/pressure-unavailable.png) |
+| P5.6 · 导入到报告 | 512 MiB 资源组内，从空图册导入两张 2048² 原创校园 PNG，生成对照并导出 HTML 和 JSON。A–C 三条轨迹共 72 次停靠均完成，16 个不同坐标的浏览器原图取样跨策略一致。回放前后校对状态、审计数据和报告局部 PNG 一致。 [openEuler 回放](../evidence/p5/openeuler/browser.txt) · [Windows 回放](../evidence/p5/windows/browser.txt) |
+
+openEuler 单轮双侧等待中位数如下。Windows Chrome 记录绘制时间，服务端资源组记录内存。浏览器 HTTP 缓存关闭，各轮应用缓存独立，操作系统页缓存未清空。
+
+| 轨迹 | A | B | C |
+|---|---:|---:|---:|
+| 冷启动巡视 | 47.6 ms | 53.6 ms | 53.0 ms |
+| 连续跳转 | 39.0 ms | 40.2 ms | 39.3 ms |
+| 反复回访 | 53.5 ms | 47.8 ms | 53.5 ms |
+
+本轮小图的快速跳转均在下一站前就绪，实测过期读取为 0。自动化测试另外阻塞一次读取，验证 C 撤销排队并丢弃迟到的原图。单轮结果未观察到 C 稳定缩短等待，保留全部 A–C 数据供 P6 复测。Windows 20 项测试和 TypeScript 构建通过，依赖保留两条弃用提示。生产双稿工作区使用 C 完成 P4 三稿、重启和离线打印回归。 [Windows 构建](../evidence/p5/build.txt) · [P4 回归](../evidence/p5/p4-regression.txt)
+
+首轮 systemd 直接执行虚拟环境解释器返回 `203/EXEC`。改用系统 Bash 启动同一个解释器后通过，SELinux 继续保持 Enforcing。浏览器首次对完整分段像素取样遇到分数视口边界，改用同一原图分段的内部像素，再用独立 API 测试对整块 PNG 做字节校验。P6 仍需验证两档限额、大图和多轮回放。 [AI-P5-01](./ai-log.md#ai-p5-01)
+
 ## 2026-12-17 · P4 第三稿重审与校对交接
 
 版本 `0.5.0`。SQLite 迁移到 `user_version=3`，保留已有稿次、原区域批注和人工确认记录。问题处理、关联建立与解除、对照分析和重审范围均追加记录。导入新版后，旧稿确认记录可以查询，迟到写入由服务端拒绝。 [迁移](../backend/migrations/003.sql)

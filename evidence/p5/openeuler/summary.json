@@ -1,0 +1,167 @@
+{
+  "backend": "openEuler-via-SSH",
+  "chrome": "159.0.8154.58",
+  "viewport": [
+    1440,
+    1000,
+    1
+  ],
+  "cache": "Chromium cache disabled; empty isolated application lane each replay; OS page cache uncontrolled",
+  "pixel_sha256": [
+    "d345f02dc2a54153268c4beeba558f08f8ed43bf78a45ebe0d09ede79468d1c0",
+    "e0d6e2b4f10ec1202e0c3db7ab6a3f084ed7d96e1b1c8b409ea9ae08aaa54002"
+  ],
+  "results": [
+    {
+      "strategy": "A",
+      "track": "cold",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 47.549999999813735,
+      "hits": null,
+      "requests": null,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": null,
+      "memory_bytes": 84860928
+    },
+    {
+      "strategy": "B",
+      "track": "cold",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 53.60000000009313,
+      "hits": 56,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": 85327872
+    },
+    {
+      "strategy": "C",
+      "track": "cold",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 53.049999999813735,
+      "hits": 56,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": 85131264
+    },
+    {
+      "strategy": "A",
+      "track": "jumps",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 39,
+      "hits": null,
+      "requests": null,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": null,
+      "memory_bytes": 82681856
+    },
+    {
+      "strategy": "B",
+      "track": "jumps",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 40.1500000001397,
+      "hits": 32,
+      "requests": 50,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 16,
+      "memory_bytes": 82681856
+    },
+    {
+      "strategy": "C",
+      "track": "jumps",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 39.3499999998603,
+      "hits": 32,
+      "requests": 50,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 16,
+      "memory_bytes": 82657280
+    },
+    {
+      "strategy": "A",
+      "track": "revisit",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 53.49999999976717,
+      "hits": null,
+      "requests": null,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": null,
+      "memory_bytes": 82931712
+    },
+    {
+      "strategy": "B",
+      "track": "revisit",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 47.8499999998603,
+      "hits": 50,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": 83615744
+    },
+    {
+      "strategy": "C",
+      "track": "revisit",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 53.49999999976717,
+      "hits": 50,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": 83615744
+    }
+  ],
+  "global": {
+    "memory": {
+      "version": 1,
+      "current": 83550208,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 115720192,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 540861,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {
+      "queue_peak": 18,
+      "running_peak": 4,
+      "queue_ms": 2254,
+      "reads": 196,
+      "read_bytes": 3864471,
+      "cache_peak": 623873,
+      "requests": 420,
+      "primed": 88,
+      "hits": 326
+    },
+    "session": null
+  },
+  "pressure_result": "unavailable"
+}

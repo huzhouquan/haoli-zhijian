@@ -2,6 +2,7 @@ from contextlib import suppress
 import json
 import logging
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -77,6 +78,7 @@ class Imports:
         process = None
         error = None
         manifest = None
+        engine_group = None
         begin = time.monotonic()
         scratch_peak = 0
         try:
@@ -97,6 +99,9 @@ class Imports:
                     [sys.executable, "-m", "backend.engine.png", str(directory)],
                     env=env, stdin=subprocess.PIPE, stdout=stdout, stderr=stderr,
                 )
+            if sys.platform == "linux":
+                with suppress(OSError):
+                    engine_group = Path(f"/proc/{process.pid}/cgroup").read_text(encoding="ascii").splitlines()
             with log.open("rb") as stream:
                 while True:
                     done = process.poll() is not None
@@ -123,6 +128,8 @@ class Imports:
                 manifest["metrics"].update(
                     elapsed_seconds=round(time.monotonic() - begin, 3), sampled_staging_peak_bytes=scratch_peak,
                 )
+                if engine_group is not None:
+                    manifest["metrics"]["engine_cgroup"] = engine_group
             elif not error:
                 error = "导入处理已中断，可以重试"
         except Exception:

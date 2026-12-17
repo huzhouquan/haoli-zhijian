@@ -1,0 +1,379 @@
+{
+  "strategy": "C",
+  "track": "revisit",
+  "rows": [
+    {
+      "id": 65,
+      "status": "ready",
+      "left_ms": 38,
+      "right_ms": 44.59999999962747,
+      "pixel_signatures": [
+        "1fcbe6b9",
+        "e236fc6e"
+      ],
+      "target": {
+        "x0": 256,
+        "y0": 512,
+        "x1": 512,
+        "y1": 768
+      }
+    },
+    {
+      "id": 66,
+      "status": "ready",
+      "left_ms": 42.299999999813735,
+      "right_ms": 58.1999999997206,
+      "pixel_signatures": [
+        "d3f09d66",
+        "38aa68c8"
+      ],
+      "target": {
+        "x0": 1280,
+        "y0": 1280,
+        "x1": 1536,
+        "y1": 1536
+      }
+    },
+    {
+      "id": 67,
+      "status": "ready",
+      "left_ms": 36.1999999997206,
+      "right_ms": 42.299999999813735,
+      "pixel_signatures": [
+        "1fcbe6b9",
+        "e236fc6e"
+      ],
+      "target": {
+        "x0": 256,
+        "y0": 512,
+        "x1": 512,
+        "y1": 768
+      }
+    },
+    {
+      "id": 68,
+      "status": "ready",
+      "left_ms": 47.5,
+      "right_ms": 77.70000000018626,
+      "pixel_signatures": [
+        "d3f09d66",
+        "38aa68c8"
+      ],
+      "target": {
+        "x0": 1280,
+        "y0": 1280,
+        "x1": 1536,
+        "y1": 1536
+      }
+    },
+    {
+      "id": 69,
+      "status": "ready",
+      "left_ms": 47.799999999813735,
+      "right_ms": 60.10000000009313,
+      "pixel_signatures": [
+        "1fcbe6b9",
+        "e236fc6e"
+      ],
+      "target": {
+        "x0": 256,
+        "y0": 512,
+        "x1": 512,
+        "y1": 768
+      }
+    },
+    {
+      "id": 70,
+      "status": "ready",
+      "left_ms": 35.5,
+      "right_ms": 53.799999999813735,
+      "pixel_signatures": [
+        "d3f09d66",
+        "38aa68c8"
+      ],
+      "target": {
+        "x0": 1280,
+        "y0": 1280,
+        "x1": 1536,
+        "y1": 1536
+      }
+    },
+    {
+      "id": 71,
+      "status": "ready",
+      "left_ms": 46.59999999962747,
+      "right_ms": 53.1999999997206,
+      "pixel_signatures": [
+        "1fcbe6b9",
+        "e236fc6e"
+      ],
+      "target": {
+        "x0": 256,
+        "y0": 512,
+        "x1": 512,
+        "y1": 768
+      }
+    },
+    {
+      "id": 72,
+      "status": "ready",
+      "left_ms": 47.299999999813735,
+      "right_ms": 47.1999999997206,
+      "pixel_signatures": [
+        "d3f09d66",
+        "38aa68c8"
+      ],
+      "target": {
+        "x0": 1280,
+        "y0": 1280,
+        "x1": 1536,
+        "y1": 1536
+      }
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_ms": 26.399999999906868,
+      "memory_bytes": 83615744,
+      "cache_bytes": 0,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 266.39999999990687,
+      "memory_bytes": 83615744,
+      "cache_bytes": 348801,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 516.7999999998137,
+      "memory_bytes": 83169280,
+      "cache_bytes": 348801,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 761.1000000000931,
+      "memory_bytes": 83169280,
+      "cache_bytes": 348801,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 1015,
+      "memory_bytes": 83169280,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 1266.2000000001863,
+      "memory_bytes": 83169280,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 1519.8999999999069,
+      "memory_bytes": 83390464,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 1768,
+      "memory_bytes": 83390464,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 2017.1000000000931,
+      "memory_bytes": 83390464,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 2266.100000000093,
+      "memory_bytes": 83390464,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 2539.7999999998137,
+      "memory_bytes": 83292160,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 2766.100000000093,
+      "memory_bytes": 83292160,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 3012.399999999907,
+      "memory_bytes": 83292160,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 3312.100000000093,
+      "memory_bytes": 83292160,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 3511.899999999907,
+      "memory_bytes": 83292160,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 3764.2000000001863,
+      "memory_bytes": 83681280,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 4009.2999999998137,
+      "memory_bytes": 83681280,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 4267.700000000186,
+      "memory_bytes": 83681280,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 4513.5,
+      "memory_bytes": 83681280,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 4768.200000000186,
+      "memory_bytes": 83615744,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 5014.700000000186,
+      "memory_bytes": 83615744,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 5261.100000000093,
+      "memory_bytes": 83615744,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 5509.399999999907,
+      "memory_bytes": 83615744,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    },
+    {
+      "elapsed_ms": 5715.600000000093,
+      "memory_bytes": 83615744,
+      "cache_bytes": 540861,
+      "queue": 0,
+      "running": 0,
+      "pressure_stage": 0
+    }
+  ],
+  "summary": {
+    "memory": {
+      "version": 1,
+      "current": 83615744,
+      "limit": 536870912,
+      "events": "0",
+      "peak": 115720192,
+      "swap_current": null,
+      "swap_limit": "9223372036854771712",
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "缺少 cgroup v2 有效内存上限或内存 PSI，采用固定预算"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 540861,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {
+      "queue_peak": 18,
+      "running_peak": 4,
+      "queue_ms": 1830,
+      "reads": 168,
+      "read_bytes": 3323610,
+      "cache_peak": 623873,
+      "requests": 356,
+      "primed": 75,
+      "hits": 276
+    },
+    "session": {
+      "queue_peak": 18,
+      "reads": 28,
+      "read_bytes": 540861,
+      "queue_ms": 313,
+      "requests": 64,
+      "primed": 14,
+      "hits": 50
+    }
+  },
+  "revisions": [
+    "8c1c36e753644d1fa76706b041dfc150",
+    "9abf0ff49dc949f8b479546c2aaaac63"
+  ],
+  "browser_viewport": [
+    1440,
+    1000,
+    1
+  ],
+  "recorded_at": "2026-12-17T03:09:58.715Z"
+}

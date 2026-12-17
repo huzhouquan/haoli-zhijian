@@ -1,0 +1,8 @@
+openEuler 24.03 LTS-SP3
+Kernel 6.6.0-132.0.0.111.oe2403sp3.x86_64
+2 logical CPUs, 3536416768 bytes of guest RAM
+Python 3.11.6, SQLite 3.42.0, libvips 8.18.8
+Files on ext4. The host used cgroup v1 and had no memory PSI file.
+Backend executed in the VM, Chrome 159.0.8154.58 executed on Windows over SSH forwarding.
+Release tar.gz SHA-256 verified after upload: 08f6f29db02c26eb1156578c4fe7417e2c871ab9befaaba1b815f4cc95488e32
+The final documentation, tests and removal of three unused fields in the evidence command followed the measured release build.

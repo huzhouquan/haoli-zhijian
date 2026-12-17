@@ -1,0 +1,8 @@
+Windows · Python 3.10.2 · libvips 8.18.8
+Command: python -X utf8 -m pytest -q
+Exit code: 0
+
+....................                                                     [100%]
+20 passed, 2 warnings in 14.60s
+
+Warnings: OpenTelemetry logs import deprecation in FastAPI, and Starlette TestClient httpx deprecation.

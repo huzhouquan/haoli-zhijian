@@ -5,7 +5,7 @@ export type Location = { revision_id: string; region_id: string | null; x: numbe
 export type Job = {
   id: string; filename: string; total_bytes: number; received_bytes: number; progress: number;
   state: 'awaiting' | 'uploading' | 'queued' | 'processing' | 'cancelling' | 'cancelled' | 'failed' | 'ready';
-  stage: string; error: string | null; has_source?: boolean; base_revision_id: string | null;
+  stage: string; error: string | null; has_source?: boolean; base_revision_id: string | null; revision_id: string | null;
 };
 export type Album = { id: string; name: string; revision: Revision | null; revisions: Revision[]; job: Job | null; location: Location | null; pending_regions: number };
 export type Area = Box & {

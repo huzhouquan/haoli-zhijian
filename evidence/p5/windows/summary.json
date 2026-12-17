@@ -1,0 +1,164 @@
+{
+  "backend": "Windows-local",
+  "chrome": "159.0.8154.58",
+  "viewport": [
+    1440,
+    1000,
+    1
+  ],
+  "cache": "Chromium cache disabled; empty isolated application lane each replay; OS page cache uncontrolled",
+  "pixel_sha256": [
+    "d345f02dc2a54153268c4beeba558f08f8ed43bf78a45ebe0d09ede79468d1c0",
+    "e0d6e2b4f10ec1202e0c3db7ab6a3f084ed7d96e1b1c8b409ea9ae08aaa54002"
+  ],
+  "results": [
+    {
+      "strategy": "A",
+      "track": "cold",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 47.39999999990687,
+      "hits": null,
+      "requests": null,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": null,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "B",
+      "track": "cold",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 43.699999999953434,
+      "hits": 56,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "C",
+      "track": "cold",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 44.8499999998603,
+      "hits": 56,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "A",
+      "track": "jumps",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 35.449999999953434,
+      "hits": null,
+      "requests": null,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": null,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "B",
+      "track": "jumps",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 34.950000000186265,
+      "hits": 32,
+      "requests": 50,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 16,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "C",
+      "track": "jumps",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 35.699999999953434,
+      "hits": 32,
+      "requests": 50,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 16,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "A",
+      "track": "revisit",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 41.949999999953434,
+      "hits": null,
+      "requests": null,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": null,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "B",
+      "track": "revisit",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 44.75,
+      "hits": 50,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": null
+    },
+    {
+      "strategy": "C",
+      "track": "revisit",
+      "ready": 8,
+      "superseded": 0,
+      "median_ms": 41.25,
+      "hits": 50,
+      "requests": 64,
+      "cancelled": 0,
+      "obsolete_bytes": 0,
+      "max_queue": 18,
+      "memory_bytes": null
+    }
+  ],
+  "global": {
+    "memory": {
+      "version": null,
+      "current": null,
+      "limit": null,
+      "events": null,
+      "psi_some_avg10": null,
+      "available": false,
+      "detail": "当前进程没有可读的 Linux 内存资源组"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 540861,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {
+      "queue_peak": 18,
+      "running_peak": 4,
+      "queue_ms": 3182,
+      "reads": 196,
+      "read_bytes": 3864471,
+      "cache_peak": 623873,
+      "requests": 420,
+      "primed": 47,
+      "hits": 326
+    },
+    "session": null
+  },
+  "pressure_result": "unavailable"
+}
