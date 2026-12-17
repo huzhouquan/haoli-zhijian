@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { setTimeout as wait } from 'node:timers/promises';
 
-let page, dir, cdp;
+let page, dir, cdp, display;
+const native = process.env.P610_NATIVE === '1';
 const captures = [], unexpected = [], injected = [];
 const expired = [], checks = [], missing = new Set();
 const button = name => page.getByRole('button', { name, exact: true });
@@ -14,8 +15,16 @@ const view = (width, height, deviceScaleFactor = 1) => cdp.send('Emulation.setDe
 export async function setup(tab, origin, destination) {
   page = tab;
   dir = destination;
-  cdp = await page.context().newCDPSession(page);
-  await view(1366, 768);
+  if (native) {
+    assert.equal(process.platform, 'win32');
+    assert.equal(page.viewportSize(), null);
+    display = JSON.parse(await fs.readFile(dir + '/during.json', 'utf8')).display;
+    assert.deepEqual(display.dpi, [120, 120]);
+    assert.equal(await page.evaluate(() => devicePixelRatio), 1.25);
+  } else {
+    cdp = await page.context().newCDPSession(page);
+    await view(1366, 768);
+  }
   await page.context().route(/^https?:/, route => {
     if (new URL(route.request().url()).origin === origin) return route.continue();
     unexpected.push('off-site request');
@@ -48,7 +57,15 @@ export async function shot(name) {
   const frame = await page.evaluate(() => ({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
     overflow: document.documentElement.scrollWidth - innerWidth }));
   captures.push({ name, time: new Date().toISOString(), ...frame });
-  await page.screenshot({ path: dir + '/' + name + '.png' });
+  const png = await page.screenshot({ path: dir + '/' + name + '.png' });
+  if (native) {
+    assert.equal(frame.dpr, 1.25);
+    const screenCss = await page.evaluate(() => [screen.width, screen.height]);
+    const pngPixels = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    assert.ok(screenCss.every((x, i) => Math.abs(x * frame.dpr - display.pixels[i]) <= 1));
+    assert.ok([frame.width, frame.height].every((x, i) => Math.abs(x * frame.dpr - pngPixels[i]) <= 2));
+    Object.assign(captures.at(-1), { screenCss, pngPixels, chrome: page.context().browser().version() });
+  }
   assert.ok(frame.overflow <= 1, name);
   console.log(name);
 }
@@ -110,7 +127,7 @@ export async function notes(grid) {
   await shot('draft-restored');
   await issue.fill('');
   await note.fill('');
-  await view(1440, 900);
+  if (!native) await view(1440, 900);
 }
 
 export async function compare([first, second]) {
@@ -156,8 +173,9 @@ export async function compare([first, second]) {
   await page.unroute(right);
   await button('重试图块').first().click();
   await ready();
-  for (const args of [[1366,768], [1920,1080], [1093,614,1.25], [1440,900]]) {
-    await view(...args);
+  const sizes = native ? [null] : [[1366,768], [1920,1080], [1093,614,1.25], [1440,900]];
+  for (const args of sizes) {
+    if (args) await view(...args);
     await wait(300);
     await full();
     await ready();
@@ -169,8 +187,19 @@ export async function compare([first, second]) {
     assert.equal(await page.locator('.pair-zoom').textContent(), '100%');
     await confirm.scrollIntoViewIfNeeded();
     assert.ok(await confirm.isEnabled());
-    await shot('split-' + args[0]);
+    await shot(native ? 'split-native' : 'split-' + args[0]);
     captures.at(-1).centerErrors = offsets;
+    if (native) {
+      const canvases = await page.locator('.pair-pane canvas').evaluateAll(nodes => nodes.map(canvas => {
+        const rect = canvas.getBoundingClientRect();
+        return { css: [rect.width, rect.height], pixels: [canvas.width, canvas.height] };
+      }));
+      assert.equal(canvases.length, 2);
+      for (const { css, pixels } of canvases) {
+        assert.ok(css.every((n, i) => n > 0 && Math.abs(n * 1.25 - pixels[i]) <= 1));
+      }
+      captures.at(-1).canvases = canvases;
+    }
   }
   const drag = async (selector, delta) => {
     const b = await page.locator(selector).boundingBox();
@@ -209,7 +238,7 @@ export async function lab() {
   await page.getByRole('link', { name: '实验室' }).click();
   await label('策略').selectOption('D');
   await page.getByText(/D 组无数据/).waitFor();
-  await view(1920, 1080);
+  if (!native) await view(1920, 1080);
   await shot('fallback');
   await label('策略').selectOption('C');
   await label('回放规模').selectOption('extended');

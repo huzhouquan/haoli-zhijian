@@ -1,0 +1,419 @@
+{
+  "captures": [
+    {
+      "name": "loading",
+      "time": "2026-12-17T07:14:32.863Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "empty",
+      "time": "2026-12-17T07:14:33.849Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "upload",
+      "time": "2026-12-17T07:14:34.445Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "cancelled",
+      "time": "2026-12-17T07:14:34.812Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "failed",
+      "time": "2026-12-17T07:14:35.911Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "recent",
+      "time": "2026-12-17T07:14:38.987Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "draft-restored",
+      "time": "2026-12-17T07:14:39.729Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "linked",
+      "time": "2026-12-17T07:14:40.518Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "waiting",
+      "time": "2026-12-17T07:14:42.113Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "missing",
+      "time": "2026-12-17T07:14:43.026Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "split-native",
+      "time": "2026-12-17T07:14:43.920Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58",
+      "centerErrors": [
+        0.000030517578125,
+        0.00004315837287515549
+      ],
+      "canvases": [
+        {
+          "css": [
+            732.4000244140625,
+            928
+          ],
+          "pixels": [
+            916,
+            1160
+          ]
+        },
+        {
+          "css": [
+            731.6000366210938,
+            928
+          ],
+          "pixels": [
+            915,
+            1160
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wipe",
+      "time": "2026-12-17T07:14:45.113Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "collapsed",
+      "time": "2026-12-17T07:14:45.573Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "awaiting",
+      "time": "2026-12-17T07:14:47.767Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "confirmation-blocked",
+      "time": "2026-12-17T07:14:49.190Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "carry-chain",
+      "time": "2026-12-17T07:14:49.601Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "fallback",
+      "time": "2026-12-17T07:14:51.538Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": -15,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "lab-cancel",
+      "time": "2026-12-17T07:14:52.165Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": -15,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "handoff-restored",
+      "time": "2026-12-17T07:14:56.440Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": 0,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "print",
+      "time": "2026-12-17T07:14:57.005Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": -15,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    },
+    {
+      "name": "print-note",
+      "time": "2026-12-17T07:14:57.357Z",
+      "width": 2048,
+      "height": 1146,
+      "dpr": 1.25,
+      "overflow": -15,
+      "screenCss": [
+        2048,
+        1280
+      ],
+      "pngPixels": [
+        2560,
+        1433
+      ],
+      "chrome": "159.0.8154.58"
+    }
+  ],
+  "injected": [
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile",
+    "missing tile"
+  ],
+  "expired": [
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "console 409",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期",
+    "图块视口已过期"
+  ],
+  "unexpected": []
+}

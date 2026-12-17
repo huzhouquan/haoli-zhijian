@@ -16,8 +16,9 @@ const chromePath = process.env.CHROME_PATH ?? (process.platform === 'win32'
   ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/chromium');
 const python = process.env.PYTHON_EXE ?? (process.platform === 'win32'
   ? '.venv/Scripts/python.exe' : '.venv/bin/python');
-const screens = process.env.P6_SCREENS === '1' ? await import('./p6_screens.mjs') : null;
-const evidence = process.env.P4_EVIDENCE_DIR ?? (screens ? 'evidence/p6/three' : 'evidence/p4');
+const native = process.env.P610_NATIVE === '1';
+const screens = native || process.env.P6_SCREENS === '1' ? await import('./p6_screens.mjs') : null;
+const evidence = process.env.P4_EVIDENCE_DIR ?? (native ? 'evidence/windows-125' : screens ? 'evidence/p6/three' : 'evidence/p4');
 const samples = 'frontend/public/samples/campus';
 await fs.mkdir('.verification', { recursive: true });
 await fs.mkdir(evidence, { recursive: true });
@@ -64,7 +65,8 @@ async function stopService() {
 }
 
 async function openBrowser() {
-  browser = await chromium.launch({ executablePath: chromePath, headless: true });
+  browser = await chromium.launch({ executablePath: chromePath, headless: !native,
+    args: native ? ['--start-maximized'] : [] });
   page = await browser.newPage(screens ? { viewport: null } : { viewport: { width: 1440, height: 1050 }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(12000);
   if (screens) await screens.setup(page, origin, evidence);

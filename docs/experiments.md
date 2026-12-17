@@ -1,6 +1,8 @@
 # 毫厘之间 · P6 实测与质量回归
 
 > 此页保留原 cgroup v1 实验。2026-12-17 在同一台 VM 启用 cgroup v2 和 PSI 后，已完成 [A–D 两档重测与压力反馈验证](./psi.md)。
+>
+> [P6.10 Windows 系统缩放实测](#p610) 补充了 P6.6 的等效视口测试。
 
 2026-12-17，应用 0.7.0，受测源码 `e60d1833e645235a5f08bb43c719d335021317c7`。此提交冻结应用和轨迹，测量脚本、结果与本文随下一笔提交保存。
 
@@ -102,3 +104,45 @@ node scripts/verify_p4.mjs
 2. VM 执行 `bash scripts/run_p5_scope.sh evidence`，记录 `du -sb data/p5-scope` 及对应内存控制组的 `memory.oom_control`，再执行 `bash scripts/run_p5_scope.sh stop`。
 3. VM 改用 `start 1G`，主机执行 `node benchmarks/run.mjs 1024` 和 `node benchmarks/viewer.mjs`。采证并释放同一临时单元。运行脚本会创建独立测试图册，限额未生效会中止。
 4. 主机执行 `python benchmarks/summarize.py --root .verification/replay-p6`。汇总前检查两次应用版本、输入、时间分组、轨迹坐标、就绪签名与每档报告。脚本要求完整轮次，未完成的运行分目录保存。
+
+<a id="p610"></a>
+
+## P6.10　Windows 系统缩放 125%
+
+2026-12-17，应用 0.7.0，基于 `18adb57`。在 Windows 显示设置中只调整缩放。用 [Win32 采样脚本](../scripts/windows_display.py) 读取主屏有效 DPI、物理分辨率和显示器数量。三次均为单屏 2560×1600，横向。
+
+| 北京时间 | Windows 缩放 | 有效 DPI | 记录 |
+|---|---:|---:|---|
+| 15:13:25 | 150% | 144×144 | [测试前](../evidence/windows-125/before.json) |
+| 15:14:29 | 125% | 120×120 | [测试时](../evidence/windows-125/during.json) |
+| 15:15:37 | 150% | 144×144 | [恢复后](../evidence/windows-125/after.json) |
+
+Chrome 159.0.8154.58 使用独立配置、可见最大化窗口，关闭视口模拟。浏览器报告屏幕 2048×1280 CSS px，内容视口 2048×1146 CSS px，DPR 1.25。内容截图 2560×1433 px。逐张复查 [21 张截图](../evidence/windows-125/)，各页均无横向溢出，未见按钮遮挡或文字截断。[逐屏尺寸、时间和异常记录](../evidence/windows-125/screens.json)
+
+- 导入、取消、失败重试、草稿恢复和关联框选通过。注入缺块时[确认被阻止](../evidence/windows-125/confirmation-blocked.png)，重试后恢复。日志中有 9 次注入缺块和 9 次过期视口响应，未见非预期错误。
+- [双稿并排](../evidence/windows-125/split-native.png)图稿倍率为 100%。左右画布像素尺寸为 916×1160 和 915×1160，均在各自 CSS 尺寸乘 DPR 的 1 px 误差内。选段框中心到各自面板中心的距离分别约 0.000031 和 0.000043 CSS px，均低于 1 CSS px 上限。该指标衡量页面布局对齐。联动拖动、滚轮、[卷帘](../evidence/windows-125/wipe.png)和确认操作可用。
+- 第三稿沿用两项，另有一项待回复。[重启服务与浏览器](../evidence/windows-125/handoff-restored.png)后，界面、JSON 和 HTML 与保存时一致。停服后打开独立 HTML，检查内嵌图、长批注、特殊字符与[打印版](../evidence/windows-125/print.png)，成功生成 PDF。[流程记录](../evidence/windows-125/browser.txt)
+
+### 在 Windows 上复现
+
+按 P6.7 安装依赖并构建前端。另开 PowerShell，在工程根目录记录基线，每次使用新目录。
+
+```powershell
+$env:P4_EVIDENCE_DIR = '.verification/native-125-' + (Get-Date -Format yyyyMMdd-HHmmss)
+$env:P610_NATIVE = '1'
+.\.venv\Scripts\python.exe scripts/windows_display.py before --dir $env:P4_EVIDENCE_DIR
+```
+
+记下原缩放值。在 Windows「设置 → 系统 → 屏幕」将主屏缩放改成 125%，保持分辨率和方向。等桌面布局稳定后运行下列命令。
+
+```powershell
+.\.venv\Scripts\python.exe scripts/windows_display.py during --dir $env:P4_EVIDENCE_DIR
+if ($LASTEXITCODE -eq 0) { node scripts/verify_p4.mjs }
+```
+
+无论测试成功或失败，都先在显示设置恢复原缩放，再执行下列命令。采样脚本只读取设置，恢复值与基线不一致时会报错。核对生成的截图和 `screens.json`。
+
+```powershell
+.\.venv\Scripts\python.exe scripts/windows_display.py after --dir $env:P4_EVIDENCE_DIR
+Remove-Item Env:P610_NATIVE, Env:P4_EVIDENCE_DIR
+```
