@@ -11,7 +11,7 @@ const STRATEGIES: Record<Strategy, string> = {
   A: '原生按需', B: '固定预算与预取', C: '配对优先与过期取消', D: '配对与压力反馈',
 };
 const TRACKS = Object.keys(tracks) as (keyof typeof tracks)[];
-const LABEL = { ready: '双侧原图就绪', failed: '图块失败', timeout: '超时', superseded: '下一站取代' };
+const LABEL = { ready: '双侧原图就绪', failed: '图块失败', timeout: '超时', superseded: '下一站取代', cancelled: '用户取消' };
 const DEADLINE = 2000;
 const MIB = 1024 ** 2;
 type Memory = { version: number | null; current: number | null; limit: number | null; peak?: number | null; available: boolean; detail: string };
@@ -19,12 +19,21 @@ type Metric = {
   memory: Memory; queue: number; running: number; cache_bytes: number; cache_limit: number; pressure_stage: number;
   max_queue: number; max_workers: number; session: Record<string, number> | null;
 };
-type Row = Omit<ProbeResult, 'status'> & { target: Box; status: keyof typeof LABEL };
+type Row = Omit<ProbeResult, 'status'> & { target: Box; status: keyof typeof LABEL; round: number; elapsed_ms: number };
 type Sample = { elapsed_ms: number; memory_bytes: number | null; cache_bytes: number; queue: number; running: number; pressure_stage: number };
 type Run = {
   strategy: Strategy; track: keyof typeof tracks; rows: Row[]; samples: Sample[]; summary: Metric | null;
   revisions: string[]; browser_viewport: [number, number, number]; recorded_at: string;
+  rounds: { elapsed_ms: number; counters: Metric['session'] }[];
 };
+
+function extendedRoute(track: keyof typeof tracks) {
+  return Array.from({ length: 30 }, (_, index) => {
+    if (track === 'cold') return [(index + 1) / 32, 0.51];
+    if (track === 'jumps') return [((index * 17) % 31 + 0.5) / 32, ((index * 13) % 29 + 1.5) / 32];
+    return tracks.revisit.points[index % 2];
+  });
+}
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 const nextPaint = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
@@ -89,6 +98,8 @@ export function Laboratory() {
   const [run, setRun] = useState<Run | null>(null);
   const [live, setLive] = useState<Metric | null>(null);
   const [running, setRunning] = useState(false);
+  const [extended, setExtended] = useState(false);
+  const cancel = useRef(false);
   const [attempt, setAttempt] = useState(0);
   const generation = useRef(0);
   const stopSequence = useRef(0);
@@ -138,6 +149,8 @@ export function Laboratory() {
     if (!old || !revision || !ready || running) return;
     setStop(null); setError(''); setRows([]); setRun(null); setRunning(true); setAttempt(value => value + 1);
     const ticket = ++generation.current;
+    cancel.current = false;
+    const rounds: Run['rounds'] = [];
     const started = performance.now();
     const results: Row[] = [];
     const samples: Sample[] = [];
@@ -150,7 +163,7 @@ export function Laboratory() {
           summary = value;
           samples.push({ elapsed_ms: performance.now() - started, memory_bytes: value.memory.current,
             cache_bytes: value.cache_bytes, queue: value.queue, running: value.running, pressure_stage: value.pressure_stage });
-        }).catch(() => { /* A missing sample remains absent. */ }).finally(() => { sampling = null; });
+        }).catch(() => { summary = null; }).finally(() => { sampling = null; });
       return sampling;
     };
     const timer = window.setInterval(() => void sample(), 250);
@@ -158,32 +171,44 @@ export function Laboratory() {
       await nextPaint();
       await sample();
       const route = tracks[track];
-      for (const [index, point] of route.points.entries()) {
+      const points = extended ? extendedRoute(track) : route.points;
+      const total = points.length * (extended ? 5 : 1);
+      const dwell = extended ? (track === 'jumps' ? 55 : 125) : route.dwell_ms;
+      const replayStart = performance.now();
+      for (let index = 0; index < total; index++) {
         if (ticket !== generation.current) return;
         const id = ++stopSequence.current;
-        const region = target(point, revision.width, revision.height);
+        const region = target(points[index % points.length], revision.width, revision.height);
         measured.current = { id };
-        setStop({ id, target: region });
-        const fast = track === 'jumps' && index < route.points.length - 1;
         const startedStop = performance.now();
-        if (fast) await wait(route.dwell_ms);
-        else {
-          while (!measured.current?.result && ticket === generation.current && performance.now() - startedStop < DEADLINE) {
-            await wait(25);
-          }
-          if (index < route.points.length - 1) await wait(Math.max(0, route.dwell_ms - (performance.now() - startedStop)));
+        setStop({ id, target: region, started: startedStop });
+        const endRound = (index + 1) % points.length === 0;
+        const fast = track === 'jumps' && !endRound;
+        const deadline = fast ? dwell : DEADLINE;
+        while (!measured.current?.result && ticket === generation.current && !cancel.current &&
+               performance.now() - startedStop < deadline) {
+          await wait(8);
         }
         if (ticket !== generation.current) return;
         const result = measured.current?.result;
-        results.push(result ? { ...result, target: region } : { id, status: fast ? 'superseded' : 'timeout',
-          target: region, left_ms: null, right_ms: null, pixel_signatures: [] });
+        const timings = [result?.left_ms, result?.right_ms].map(value => value ?? 0);
+        const late = Math.max(...timings) > deadline;
+        const status = cancel.current ? 'cancelled' : !result || late ? (fast ? 'superseded' : 'timeout') : result.status;
+        results.push({ id, left_ms: null, right_ms: null, pixel_signatures: [], ...result, status, target: region,
+          round: Math.floor(index / points.length) + 1, elapsed_ms: performance.now() - startedStop });
         setRows([...results]);
+        if (endRound || cancel.current) {
+          await sampling;
+          await sample();
+          rounds.push({ elapsed_ms: performance.now() - replayStart, counters: (summary as Metric | null)?.session ?? null });
+          if (cancel.current) { setStop(null); break; }
+        } else await wait(Math.max(0, dwell - (performance.now() - startedStop)));
       }
       window.clearInterval(timer);
       await sampling;
       await sample();
       if (ticket !== generation.current) return;
-      setRun({ strategy, track, rows: results, samples, summary, revisions: [old.id, revision.id],
+      setRun({ strategy, track, rows: results, samples, summary, rounds, revisions: [old.id, revision.id],
         browser_viewport: [innerWidth, innerHeight, devicePixelRatio], recorded_at: new Date().toISOString() });
     } finally {
       window.clearInterval(timer);
@@ -228,8 +253,12 @@ export function Laboratory() {
           {(Object.keys(STRATEGIES) as Strategy[]).map(code => <option key={code} value={code}>{code} · {STRATEGIES[code]}</option>)}
         </select></label>
         <button className="button secondary" onClick={() => void prepareDemo()} disabled={running || loading}>{loading ? '正在导入…' : '导入校园实验图'}</button>
+        <label>回放规模<select disabled={running} value={extended ? 'extended' : 'short'} onChange={event => {
+          setExtended(event.target.value === 'extended'); reset(false);
+        }}><option value="short">教学 · 8 站</option><option value="extended">实测 · 5 轮 × 30 站</option></select></label>
         <button className="button primary" disabled={!ready || running || loading} onClick={() => void replay()}>{running ? '回放中…' : '运行轨迹'}</button>
-        <button className="button secondary" onClick={() => reset(true)}>重置实验</button>
+        {running ? <button className="button secondary" onClick={() => { cancel.current = true; }}>取消回放</button>
+          : <button className="button secondary" onClick={() => reset(true)}>重置实验</button>}
       </div>
     </section>
     <section className="lab-card" aria-label="实时状态">
@@ -238,7 +267,7 @@ export function Laboratory() {
       <p>{live ? `应用资源组 ${format(live.memory.current)} / ${format(live.memory.limit)} · ${live.memory.detail}` : '正在等待本地服务。'}</p>
       {strategy === 'D' && !live?.memory.available && <p role="status">D 组无数据。当前环境继续使用固定预算策略。</p>}
     </section>
-    {old && revision && <div className={`lab-drawings ${running ? 'lab-playing' : ''}`}>
+    {old && revision && <div inert={running} className={`lab-drawings ${running ? 'lab-playing' : ''}`}>
       <CompareDesk key={`${attempt}:${strategy}:${revision.id}`} old={old} revision={revision} editable={false} strategy={strategy}
         probe={{ stop, session: id => { session.current = id; },
           result: value => { if (measured.current?.id === value.id) measured.current.result = value; } }} />

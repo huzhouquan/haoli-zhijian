@@ -13,7 +13,7 @@ import type { Strategy } from './tileLoader';
 type Kind = 'pixel' | 'neighbor' | 'association' | 'full';
 type Item = { id: string; kind: Kind; title: string; bounds: [number, number, number, number]; pixels: number | null };
 type Piece = Box & { col: number; row: number };
-export type ProbeStop = { id: number; target: Box };
+export type ProbeStop = { id: number; target: Box; started: number };
 export type ProbeResult = { id: number; status: 'ready' | 'failed'; left_ms: number | null; right_ms: number | null;
   pixel_signatures: string[] };
 type Probe = { stop: ProbeStop | null; result: (value: ProbeResult) => void; session: (id: string) => void };
@@ -212,7 +212,7 @@ export function CompareDesk({ old, revision, editable, strategy = 'C', probe }: 
     if (!stop) { activeProbe.current = null; return; }
     const t = stop.target;
     activeProbe.current = { id: stop.id, target: { ...t, col: Math.floor(t.x0 / PART), row: Math.floor(t.y0 / PART) },
-      generation: epoch.current + 1, started: performance.now(), left_ms: null, right_ms: null };
+      generation: epoch.current + 1, started: stop.started, left_ms: null, right_ms: null };
     move({ x: (t.x0 + t.x1) / 2, y: (t.y0 + t.y1) / 2, zoom: 1 });
     setProbeEpoch(epoch.current);
   }, [move, probe?.stop]);
@@ -298,6 +298,7 @@ export function CompareDesk({ old, revision, editable, strategy = 'C', probe }: 
 
   useEffect(() => {
     function jump(event: KeyboardEvent) {
+      if (probe) return;
       if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
           (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable], .handoff-panel'))) return;
       const delta = event.key === '[' || event.key === 'ArrowUp' ? -1 : event.key === ']' || event.key === 'ArrowDown' ? 1 : 0;

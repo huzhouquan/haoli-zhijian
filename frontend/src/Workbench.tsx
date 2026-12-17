@@ -3,6 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { CAMPUS_NAME, SIZE, center, clamp, formatPosition, reviewAreas, sampleUrl, versionLabel, versions } from './campus';
 import type { Bounds, Region, Version } from './campus';
 import { Icon } from './icons';
+import { useDrafts } from './useDrafts';
 import type { MapControls } from './MapViewer';
 import { regions } from './review';
 import type { Review } from './review';
@@ -38,7 +39,7 @@ export function Workbench({ version, review, setReview, persistent }: WorkbenchP
   const [showMarker, setShowMarker] = useState(true);
   const [showMinimap, setShowMinimap] = useState(true);
   const [drawingVersion, setDrawingVersion] = useState<Version | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const drafts = useDrafts('sample');
   const [message, setMessage] = useState('');
 
   const selectedId = area?.version === version ? area.id : review.last?.version === version ? review.last.id : null;
@@ -49,7 +50,7 @@ export function Workbench({ version, review, setReview, persistent }: WorkbenchP
   const ready = loadedVersion === version;
   const key = `${version}:${selected.id}`;
   const savedNote = review.notes[key] ?? '';
-  const draft = drafts[key] ?? savedNote;
+  const draft = drafts.read(key) ?? savedNote;
   const hasNoteChange = draft !== savedNote;
   const preceding = version > 1 ? (version - 1) as Version : null;
 
@@ -102,6 +103,7 @@ export function Workbench({ version, review, setReview, persistent }: WorkbenchP
     if (!hasNoteChange) return;
     setReview(previous => ({ ...previous, notes: { ...previous.notes, [key]: draft }, last: { version, id: selected.id } }));
     setMessage(key);
+    drafts.write(key, null);
   }
 
   const onReady = useCallback((available: boolean) => setLoadedVersion(available ? version : null), [version]);
@@ -181,7 +183,8 @@ export function Workbench({ version, review, setReview, persistent }: WorkbenchP
           )}
           <section className="note-section">
             <label htmlFor="review-note"><Icon name="note" />批注</label>
-            <textarea id="review-note" rows={4} maxLength={1000} placeholder="记录这一区域的核对意见…" value={draft} onChange={event => { setDrafts(previous => ({ ...previous, [key]: event.target.value })); setMessage(''); }} />
+            <textarea id="review-note" rows={4} maxLength={1000} placeholder="记录这一区域的核对意见…" value={draft} onChange={event => { drafts.write(key, event.target.value); setMessage(''); }} />
+            {drafts.warning && <p role="alert">无法暂存草稿，请先保存批注再离开。</p>}
             <div className="note-footer"><span role="status">{message === key ? (persistent ? '批注已保存到此浏览器' : '批注仅保留在本次会话') : hasNoteChange ? '有未保存修改' : savedNote ? '已保存' : ''}</span><button className="button primary" disabled={!hasNoteChange} onClick={saveNote}>保存批注</button></div>
           </section>
         </div>

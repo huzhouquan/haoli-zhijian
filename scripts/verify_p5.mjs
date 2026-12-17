@@ -50,7 +50,7 @@ async function start() {
   }
   for (let retry = 0; retry < 60; retry++) {
     const health = await api('/health').catch(() => null);
-    if (health?.version === '0.6.0') return;
+    if (health?.status === 'ok' && health.version) return;
     await setTimeout(150);
   }
   throw new Error('P5 service did not respond');

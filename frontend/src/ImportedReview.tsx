@@ -7,6 +7,7 @@ import { previewUrl, request } from './libraryApi';
 import type { Album, Area, Box, Location, Revision, Segment } from './libraryApi';
 import type { Frame, MapControls } from './MapViewer';
 import { CompareDesk } from './CompareDesk';
+import { useDrafts } from './useDrafts';
 import { HandoffPanel } from './HandoffPanel';
 import type { Cell } from './HandoffPanel';
 import './comparison.css';
@@ -154,7 +155,7 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
   const [index, setIndex] = useState(true);
   const [inspector, setInspector] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const notes = useDrafts(`note:${revision.id}`);
   const [message, setMessage] = useState('');
   const [handoffRefresh, setHandoffRefresh] = useState(0);
   const workbench = useRef<HTMLElement>(null);
@@ -164,7 +165,7 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
   const area = areas.find(item => item.id === selectedId) ?? null;
   const segment = area?.segments[segmentIndex] ?? null;
   const saved = area?.annotation?.body ?? '';
-  const note = area ? notes[area.id] ?? saved : '';
+  const note = area ? notes.read(area.id) ?? saved : '';
   const onPosition = useLocationSave(album.id, revision.id, selectedId, album.location);
   const activeBounds = useMemo(() => segment ? bounds(segment) : null, [segment]);
   const canConfirm = ready && !showMinimap && originalVisible(frame, segment);
@@ -306,10 +307,16 @@ function ReviewDesk({ album, revision, rename }: { album: Album; revision: Revis
                 : <button className="button primary" disabled={!canConfirm || busy || drawing} onClick={() => event('confirm')}>确认当前分段</button>)}
             </section>
             <section className="note-section"><label htmlFor="imported-note"><Icon name="note" />批注</label>
-              <textarea id="imported-note" value={note} readOnly={!editable} rows={4} maxLength={4000} onChange={event => setNotes(previous => ({ ...previous, [area.id]: event.target.value }))} />
+              <textarea id="imported-note" value={note} readOnly={!editable || busy} rows={4} maxLength={4000} onChange={event => {
+                notes.write(area.id, event.target.value === saved ? null : event.target.value);
+                setMessage('');
+              }} />
+              {notes.warning && <p role="alert">无法暂存草稿，请先保存批注再离开。</p>}
               <div className="note-footer"><span role="status">{message || (note !== saved ? '有未保存修改' : '')}</span>
                 <button className="button primary" disabled={!editable || busy || note === saved} onClick={() => void change(
-                  () => request<Area>(`/regions/${area.id}/annotation`, 'PUT', { body: note }), () => setMessage('批注已保存'),
+                  () => request<Area>(`/regions/${area.id}/annotation`, 'PUT', { body: note }), () => {
+                    notes.write(area.id, null); setMessage('批注已保存');
+                  },
                 )}>保存批注</button>
               </div>
             </section>

@@ -16,7 +16,7 @@ from backend.reports import router as report_api
 from backend.storage import Storage
 from backend.tile_work import TileWork, router as tile_work_api
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 

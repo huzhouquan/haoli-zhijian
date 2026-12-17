@@ -3,6 +3,7 @@ import type { PointerEvent } from 'react';
 import { previewUrl, request } from './libraryApi';
 import type { Revision } from './libraryApi';
 import './handoff.css';
+import { useDrafts } from './useDrafts';
 
 const LABELS = { pending: '待校', confirmed: '已确认', carried: '沿用上版', recheck: '需重审', awaiting_reply: '待答复' };
 const REASONS: Record<string, string> = { changed: '本格像素变化', neighbor: '变化格八邻域', association: '远端关联',
@@ -56,7 +57,7 @@ export function HandoffPanel({ revision, refresh, onOpenCell, onIssuesChange }: 
   const [filter, setFilter] = useState<State | 'all'>('all');
   const [page, setPage] = useState(0);
   const [message, setMessage] = useState('');
-  const [body, setBody] = useState('');
+  const drafts = useDrafts(`issue:${revision.id}`);
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Report>();
   const [drawing, setDrawing] = useState(false);
@@ -66,6 +67,7 @@ export function HandoffPanel({ revision, refresh, onOpenCell, onIssuesChange }: 
   const drag = useRef<{ pointer: number; x: number; y: number } | null>(null);
   const running = useRef(false);
   const currentCell = view?.cells.find(cell => cell.id === selected) ?? view?.cells[0];
+  const body = currentCell ? drafts.read(currentCell.id) ?? '' : '';
   const visible = view?.cells.filter(cell => filter === 'all' || filter === cell.state) ?? [];
   const lastPage = Math.max(0, Math.ceil(visible.length / PAGE_SIZE) - 1);
   const currentPage = Math.min(page, lastPage);
@@ -96,7 +98,7 @@ export function HandoffPanel({ revision, refresh, onOpenCell, onIssuesChange }: 
     void perform(() => request<Handoff>(`${endpoint}/issues`, 'POST', { action, body: body.trim(),
       col: currentCell.col, row: currentCell.row, request_id: crypto.randomUUID(),
       issue_id: issue?.issue_id, expected_event: issue?.id }), result => {
-      setView(result); setBody(''); setMessage(`已记录 · ${ACTIONS[action]}`); onIssuesChange();
+      setView(result); drafts.write(currentCell.id, null); setMessage(`已记录 · ${ACTIONS[action]}`); onIssuesChange();
     });
   }
 
@@ -232,7 +234,9 @@ export function HandoffPanel({ revision, refresh, onOpenCell, onIssuesChange }: 
               </div>}
             </li>)}</ul>}
             {view.active && <div className="handoff-note">
-              <label>问题处理说明<textarea maxLength={4000} rows={3} value={body} onChange={event => setBody(event.target.value)} /></label>
+              <label>问题处理说明<textarea maxLength={4000} rows={3} value={body} readOnly={busy}
+                onChange={event => drafts.write(currentCell.id, event.target.value || null)} /></label>
+              {drafts.warning && <p role="alert">无法暂存草稿，请先提交说明再离开。</p>}
               <button className="button secondary" disabled={busy || !body.trim()} onClick={() => changeIssue('return')}>退回修改</button>
             </div>}
           </div>}

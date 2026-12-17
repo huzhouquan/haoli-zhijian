@@ -9,7 +9,8 @@
 .lab-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-top: .65rem; }
 .lab-drawings { height: clamp(430px, 65vh, 720px); display: flex; border: 1px solid var(--border); background: var(--paper); }
 .lab-playing .compare-workbench { pointer-events: none; }
-.lab-table { overflow: auto; }
+.lab-table { overflow: auto; max-height: 24rem; }
+.lab-table thead { position: sticky; top: 0; background: var(--paper); }
 .lab-table table { width: 100%; border-collapse: collapse; text-align: left; }
 .lab-table th, .lab-table td { border-bottom: 1px solid var(--border); padding: .45rem .6rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lab-chart { max-width: 620px; margin: .85rem 0 0; }
