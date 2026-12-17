@@ -1,0 +1,5 @@
+Previous MainPID 1728 exited
+MainPID=2784
+MemoryMax=1073741824
+ActiveState=active
+2026-12-17T06:46:44Z

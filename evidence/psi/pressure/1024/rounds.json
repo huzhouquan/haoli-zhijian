@@ -1,0 +1,338 @@
+[
+  {
+    "strategy": "A",
+    "track": "jumps",
+    "recorded_at": "2026-12-17T06:55:56.780Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 1762.3999999999069,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 3670.5,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 5395.5,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 7124.699999999721,
+        "counters": null
+      },
+      {
+        "elapsed_ms": 8946,
+        "counters": null
+      }
+    ],
+    "memory": {
+      "version": 2,
+      "current": 78188544,
+      "limit": 1073741824,
+      "events": "low 0\nhigh 2803\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "peak": 208384000,
+      "swap_current": 0,
+      "swap_limit": "0",
+      "psi_some_avg10": 23.32,
+      "available": true,
+      "detail": "本应用资源组压力反馈可用"
+    }
+  },
+  {
+    "strategy": "B",
+    "track": "jumps",
+    "recorded_at": "2026-12-17T06:56:07.173Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 2307.100000000093,
+        "counters": {
+          "queue_peak": 109,
+          "reads": 239,
+          "read_bytes": 2013290,
+          "queue_ms": 6636,
+          "requests": 184,
+          "primed": 85,
+          "obsolete_reads": 115,
+          "obsolete_bytes": 1049174,
+          "hits": 78
+        }
+      },
+      {
+        "elapsed_ms": 4063.5,
+        "counters": {
+          "queue_peak": 109,
+          "reads": 253,
+          "read_bytes": 2117192,
+          "queue_ms": 6657,
+          "requests": 344,
+          "primed": 93,
+          "obsolete_reads": 115,
+          "obsolete_bytes": 1049174,
+          "hits": 230
+        }
+      },
+      {
+        "elapsed_ms": 5762.200000000186,
+        "counters": {
+          "queue_peak": 109,
+          "reads": 253,
+          "read_bytes": 2117192,
+          "queue_ms": 6657,
+          "requests": 568,
+          "primed": 93,
+          "obsolete_reads": 115,
+          "obsolete_bytes": 1049174,
+          "hits": 454
+        }
+      },
+      {
+        "elapsed_ms": 7545.800000000279,
+        "counters": {
+          "queue_peak": 109,
+          "reads": 253,
+          "read_bytes": 2117192,
+          "queue_ms": 6657,
+          "requests": 736,
+          "primed": 93,
+          "obsolete_reads": 115,
+          "obsolete_bytes": 1049174,
+          "hits": 622
+        }
+      },
+      {
+        "elapsed_ms": 9828.30000000028,
+        "counters": {
+          "queue_peak": 109,
+          "reads": 253,
+          "read_bytes": 2117192,
+          "queue_ms": 6657,
+          "requests": 888,
+          "primed": 93,
+          "obsolete_reads": 115,
+          "obsolete_bytes": 1049174,
+          "hits": 774
+        }
+      }
+    ],
+    "memory": {
+      "version": 2,
+      "current": 207466496,
+      "limit": 1073741824,
+      "events": "low 0\nhigh 6054\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "peak": 208384000,
+      "swap_current": 0,
+      "swap_limit": "0",
+      "psi_some_avg10": 32,
+      "available": true,
+      "detail": "本应用资源组压力反馈可用"
+    }
+  },
+  {
+    "strategy": "C",
+    "track": "jumps",
+    "recorded_at": "2026-12-17T06:56:17.273Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 1993.1000000000931,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 307,
+          "read_bytes": 2602439,
+          "queue_ms": 5306,
+          "requests": 176,
+          "primed": 117,
+          "cancelled": 156,
+          "obsolete_reads": 9,
+          "obsolete_bytes": 100561,
+          "hits": 46
+        }
+      },
+      {
+        "elapsed_ms": 3677.6999999997206,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5390,
+          "requests": 400,
+          "primed": 140,
+          "cancelled": 156,
+          "obsolete_reads": 9,
+          "obsolete_bytes": 100561,
+          "hits": 247
+        }
+      },
+      {
+        "elapsed_ms": 5407.799999999814,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5390,
+          "requests": 576,
+          "primed": 140,
+          "cancelled": 156,
+          "obsolete_reads": 9,
+          "obsolete_bytes": 100561,
+          "hits": 423
+        }
+      },
+      {
+        "elapsed_ms": 7737.199999999721,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5390,
+          "requests": 736,
+          "primed": 140,
+          "cancelled": 156,
+          "obsolete_reads": 9,
+          "obsolete_bytes": 100561,
+          "hits": 583
+        }
+      },
+      {
+        "elapsed_ms": 9417.19999999972,
+        "counters": {
+          "queue_peak": 20,
+          "reads": 368,
+          "read_bytes": 3166366,
+          "queue_ms": 5390,
+          "requests": 952,
+          "primed": 140,
+          "cancelled": 156,
+          "obsolete_reads": 9,
+          "obsolete_bytes": 100561,
+          "hits": 799
+        }
+      }
+    ],
+    "memory": {
+      "version": 2,
+      "current": 203292672,
+      "limit": 1073741824,
+      "events": "low 0\nhigh 8596\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "peak": 208384000,
+      "swap_current": 0,
+      "swap_limit": "0",
+      "psi_some_avg10": 34.72,
+      "available": true,
+      "detail": "本应用资源组压力反馈可用"
+    }
+  },
+  {
+    "strategy": "D",
+    "track": "jumps",
+    "recorded_at": "2026-12-17T06:56:27.264Z",
+    "viewport": [
+      1440,
+      1000,
+      1
+    ],
+    "rounds": [
+      {
+        "elapsed_ms": 1734.3999999999069,
+        "counters": {
+          "queue_peak": 8,
+          "reads": 178,
+          "read_bytes": 1594733,
+          "queue_ms": 1219,
+          "requests": 192,
+          "primed": 165,
+          "cancelled": 36,
+          "obsolete_reads": 8,
+          "obsolete_bytes": 58643,
+          "hits": 18
+        }
+      },
+      {
+        "elapsed_ms": 3494.8000000002794,
+        "counters": {
+          "queue_peak": 8,
+          "reads": 206,
+          "read_bytes": 1796376,
+          "queue_ms": 1296,
+          "requests": 368,
+          "primed": 192,
+          "cancelled": 48,
+          "obsolete_reads": 12,
+          "obsolete_bytes": 88359,
+          "hits": 166
+        }
+      },
+      {
+        "elapsed_ms": 5329.5,
+        "counters": {
+          "queue_peak": 8,
+          "reads": 222,
+          "read_bytes": 1955894,
+          "queue_ms": 1328,
+          "requests": 536,
+          "primed": 208,
+          "cancelled": 48,
+          "obsolete_reads": 12,
+          "obsolete_bytes": 88359,
+          "hits": 318
+        }
+      },
+      {
+        "elapsed_ms": 7169.200000000186,
+        "counters": {
+          "queue_peak": 8,
+          "reads": 222,
+          "read_bytes": 1955894,
+          "queue_ms": 1328,
+          "requests": 696,
+          "primed": 208,
+          "cancelled": 48,
+          "obsolete_reads": 12,
+          "obsolete_bytes": 88359,
+          "hits": 478
+        }
+      },
+      {
+        "elapsed_ms": 8890.5,
+        "counters": {
+          "queue_peak": 8,
+          "reads": 222,
+          "read_bytes": 1955894,
+          "queue_ms": 1328,
+          "requests": 920,
+          "primed": 208,
+          "cancelled": 48,
+          "obsolete_reads": 12,
+          "obsolete_bytes": 88359,
+          "hits": 702
+        }
+      }
+    ],
+    "memory": {
+      "version": 2,
+      "current": 84008960,
+      "limit": 1073741824,
+      "events": "low 0\nhigh 11329\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "peak": 208384000,
+      "swap_current": 0,
+      "swap_limit": "0",
+      "psi_some_avg10": 34.06,
+      "available": true,
+      "detail": "本应用资源组压力反馈可用"
+    }
+  }
+]

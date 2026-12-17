@@ -1,0 +1,80 @@
+MainPID=3608
+ControlGroup=/system.slice/haoli-p5-1000.service
+MemoryCurrent=69025792
+MemoryPeak=244424704
+CPUAccounting=yes
+MemoryAccounting=yes
+MemoryMax=536870912
+MemorySwapMax=0
+MemoryLimit=infinity
+ActiveState=active
+SubState=running
+
+Application PID and membership
+0::/system.slice/haoli-p5-1000.service
+Cpus_allowed_list:	0-127
+
+System swap (KiB)
+SwapTotal:       4112380 kB
+SwapFree:        4112380 kB
+
+Actual service API memory counters
+{
+  "version": 2,
+  "current": 69287936,
+  "limit": 536870912,
+  "events": "low 0\nhigh 6677\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+  "peak": 244424704,
+  "swap_current": 0,
+  "swap_limit": "0",
+  "psi_some_avg10": 0.03,
+  "available": true,
+  "detail": "本应用资源组压力反馈可用"
+}
+
+Import worker membership recorded at spawn
+{
+  "backend_group": "/system.slice/haoli-p5-1000.service",
+  "imports": [
+    {
+      "filename": "campus-v1.png",
+      "engine_group": "/system.slice/haoli-p5-1000.service",
+      "same_group": true
+    },
+    {
+      "filename": "campus-v2.png",
+      "engine_group": "/system.slice/haoli-p5-1000.service",
+      "same_group": true
+    },
+    {
+      "filename": "campus-v3.png",
+      "engine_group": "/system.slice/haoli-p5-1000.service",
+      "same_group": true
+    },
+    {
+      "filename": "campus-v1.png",
+      "engine_group": "/system.slice/haoli-p5-1000.service",
+      "same_group": true
+    },
+    {
+      "filename": "campus-v2.png",
+      "engine_group": "/system.slice/haoli-p5-1000.service",
+      "same_group": true
+    },
+    {
+      "filename": "campus-v3.png",
+      "engine_group": "/system.slice/haoli-p5-1000.service",
+      "same_group": true
+    }
+  ]
+}
+low 0
+high 6677
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+some avg10=0.03 avg60=20.89 avg300=20.75 total=93697501
+full avg10=0.03 avg60=20.80 avg300=20.63 total=93118952
+201326592
+2026-12-17T06:53:23Z

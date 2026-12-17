@@ -12,8 +12,11 @@ const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE ??
 const origin = process.env.P6_ORIGIN ?? 'http://127.0.0.1:18000';
 assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
 const limit = Number(process.argv[2]);
+const pressure = process.argv.includes('--pressure');
+const requirePsi = pressure || process.argv.includes('--psi');
 assert.ok([512, 1024].includes(limit), 'Pass 512 or 1024 MiB');
-const dir = path.resolve(process.env.P6_RESULTS ?? 'evidence/p6', String(limit));
+const root = process.env.P6_RESULTS ?? (requirePsi ? 'evidence/psi' : 'evidence/p6');
+const dir = path.resolve(root, pressure ? 'pressure' : '', String(limit));
 await fs.mkdir(dir, { recursive: true });
 const save = (name, value) => fs.writeFile(path.join(dir, name), JSON.stringify(value, null, 2) + '\n');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -31,6 +34,12 @@ async function api(route, data) {
 
 const start = await api('/tile-metrics');
 assert.equal(start.memory.limit, limit * 1048576);
+if (requirePsi) {
+  assert.equal(start.memory.version, 2);
+  assert.equal(start.memory.available, true);
+  assert.equal(Number(start.memory.swap_limit), 0);
+  assert.equal(start.pressure_stage, pressure ? 2 : 0);
+}
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ??
   'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
@@ -47,10 +56,12 @@ const manifest = {
 };
 const oracle = JSON.parse(await fs.readFile('tests/campus_changes.json', 'utf8')).measurements['16384'];
 const runs = [];
+const samples = [];
 const rounds = [];
 const store = async () => {
   await save('manifest.json', manifest);
   await save('rounds.json', rounds);
+  if (requirePsi) await save('samples.json', samples);
   const keys = ['strategy','track','round','stop','x','y','status','left_ms','right_ms','elapsed_ms','left_pixels','right_pixels'];
   await fs.writeFile(path.join(dir, 'stops.csv'), [keys, ...runs].map(row => row.join(',')).join('\n') + '\n');
 };
@@ -66,16 +77,19 @@ async function report(id) {
 }
 try {
   const name = '校园导览图 · ' + limit + ' MiB';
-  const resume = process.argv.includes('--resume');
-  const album = resume ? (await api('/albums')).find(item => item.name === name) : await api('/albums', { name });
+  const resume = pressure || process.argv.includes('--resume');
+  const saved = resume && JSON.parse(await fs.readFile(path.join(pressure ? path.resolve(root, String(limit)) : dir, 'manifest.json'), 'utf8'));
+  const album = resume ? (await api('/albums')).find(item => saved.album ? item.id === saved.album : item.name === name) : await api('/albums', { name });
   manifest.album = album.id;
   let base = null;
   if (resume) {
-    const saved = JSON.parse(await fs.readFile(path.join(dir, 'manifest.json'), 'utf8'));
     assert.deepEqual(saved.inputs.map(item => item.sha256), album.revisions.map(item => item.source_sha256));
     assert.equal(saved.commit, manifest.commit);
     manifest.inputs = saved.inputs;
-    manifest.previous_errors = saved.errors;
+    if (pressure) {
+      assert.ok(saved.finished && !saved.errors.length);
+      manifest.reused_inputs = 'Same-limit normal run. Browser replay only.';
+    } else manifest.previous_errors = saved.errors;
     base = album.revision.id;
   }
   for (const number of resume ? [] : [1, 2, 3]) {
@@ -112,12 +126,13 @@ try {
     console.log(filename, job.state, Math.round(item.upload_to_ready_ms), 'ms');
   }
   manifest.before = await report(base);
+  if (pressure) assert.deepEqual(manifest.before, saved.after);
   await page.goto(origin + '/#/lab');
   await page.getByLabel('实验图册').selectOption(album.id);
   await page.getByLabel('回放规模').selectOption('extended');
   const modes = start.memory.available ? ['A','B','C','D'] : ['A','B','C'];
   if (!start.memory.available) manifest.D = { status: 'unavailable', reason: start.memory.detail };
-  for (const track of ['cold','jumps','revisit']) {
+  for (const track of pressure ? ['jumps'] : ['cold','jumps','revisit']) {
     await page.getByLabel('轨迹').selectOption(track);
     for (const strategy of modes) {
       await page.getByLabel('策略').selectOption(strategy);
@@ -130,6 +145,11 @@ try {
       assert.equal(data.strategy, strategy);
       assert.equal(data.track, track);
       assert.equal(data.rounds.length, 5);
+      if (requirePsi) {
+        samples.push({ strategy, track, samples: data.samples });
+        assert.ok(data.samples.length && data.samples.every(s => s.pressure_stage === (pressure ? 2 : 0)));
+        assert.ok(data.summary.memory.available);
+      }
       data.rows.forEach((row, index) => runs.push([strategy, track, row.round, index % 30 + 1, row.target.x0,
         row.target.y0, row.status, row.left_ms, row.right_ms, row.elapsed_ms, row.pixel_signatures[0], row.pixel_signatures[1]]));
       rounds.push({ strategy, track, recorded_at: data.recorded_at, viewport: data.browser_viewport,

@@ -8,7 +8,7 @@ from PIL import Image
 
 from backend import tile_work
 from backend.main import app
-from backend.memory import PressureBudget, psi_avg10
+from backend.memory import MemoryProbe, PressureBudget, psi_avg10
 from backend.tile_work import TileWork, ViewPlan
 from test_comparison import import_draft
 from test_import_review import data_root, new_album, requires_vips
@@ -27,6 +27,33 @@ def test_p5_pressure_stages_hysteresis_and_capability():
     pressure.update(busy, 24)
     pressure.update({"available": False}, 25)
     assert pressure.stage == 0
+
+
+def test_p68_requires_finite_v2_limit_and_readable_group_psi(tmp_path):
+    probe = MemoryProbe()
+    probe.version, probe.path = 2, tmp_path
+    (tmp_path / "memory.current").write_text("104857600")
+    (tmp_path / "memory.max").write_text("536870912")
+    pressure = tmp_path / "memory.pressure"
+    assert not probe.sample()["available"]
+    pressure.write_text("some avg10=0.00 avg60=0.00 avg300=0.00 total=0")
+    assert probe.sample()["available"]
+    (tmp_path / "memory.max").write_text("max")
+    assert not probe.sample()["available"]
+    (tmp_path / "memory.max").write_text("536870912")
+    pressure.write_text("some avg10=nan")
+    assert not probe.sample()["available"]
+
+
+def test_p69_psi_alone_triggers_and_releases_d_budget():
+    policy = PressureBudget()
+
+    def update(now, psi):
+        policy.update({"available": True, "current": 25, "limit": 100, "psi_some_avg10": psi}, now)
+        return policy.stage
+
+    assert [update(t, psi) for t, psi in [(0, 0), (1, 5), (2, 6), (3, 5), (11, 2),
+                                            (12, 1), (19, 0), (20, 0)]] == [0, 1, 1, 2, 2, 1, 1, 0]
 
 
 class Unavailable:

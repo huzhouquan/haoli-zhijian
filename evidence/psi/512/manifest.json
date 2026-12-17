@@ -1,0 +1,236 @@
+{
+  "commit": "cca47ce873794302f31c54f6a8c4ce4568af3000",
+  "started": "2026-12-17T06:41:52.210Z",
+  "limit": 512,
+  "start": {
+    "memory": {
+      "version": 2,
+      "current": 74067968,
+      "limit": 536870912,
+      "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "peak": 74067968,
+      "swap_current": 0,
+      "swap_limit": "0",
+      "psi_some_avg10": 0,
+      "available": true,
+      "detail": "本应用资源组压力反馈可用"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 0,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {},
+    "session": null
+  },
+  "chrome": "159.0.8154.58",
+  "service": {
+    "status": "ok",
+    "version": "0.7.0",
+    "capabilities": {
+      "sqlite": {
+        "available": true,
+        "detail": "SQLite 3.42.0"
+      },
+      "vips_png": {
+        "available": true,
+        "detail": "libvips 8.18.8 支持 PNG 读写"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "filename": "campus-v1.png",
+      "state": "ready",
+      "error": null,
+      "upload_to_ready_ms": 5916.9077,
+      "sha256": "472008e9587c157b16ddf2f387973a21422579b411f044b33b4d2790f613bcdb",
+      "source_bytes": 4293498,
+      "metrics": {
+        "engine_seconds": 5.525,
+        "engine_peak_rss": 172822528,
+        "vips_cache_limit_bytes": 33554432,
+        "output_bytes": 16749619,
+        "elapsed_seconds": 5.654,
+        "sampled_staging_peak_bytes": 16873148,
+        "engine_cgroup": [
+          "0::/system.slice/haoli-p5-1000.service"
+        ]
+      },
+      "pixel_sha256": "b352a48b2721aa37e845539466884227187a9df7e8ead02972aa363290d0a20e"
+    },
+    {
+      "filename": "campus-v2.png",
+      "state": "ready",
+      "error": null,
+      "upload_to_ready_ms": 5144.9739,
+      "sha256": "e8d6f56341562a63d222fd5f241ffeeafc183b7445cc21012890ee4ecbcbc1db",
+      "source_bytes": 4295160,
+      "metrics": {
+        "engine_seconds": 4.685,
+        "engine_peak_rss": 145424384,
+        "vips_cache_limit_bytes": 33554432,
+        "output_bytes": 16752501,
+        "elapsed_seconds": 4.92,
+        "sampled_staging_peak_bytes": 16876030,
+        "engine_cgroup": [
+          "0::/system.slice/haoli-p5-1000.service"
+        ]
+      },
+      "pixel_sha256": "2beb85693c2b332e99c09a383c753703077f174edd427a6a6a63d04d3e7a8aaf",
+      "changed_tiles": [
+        [
+          13,
+          11
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          7,
+          19
+        ],
+        [
+          8,
+          19
+        ],
+        [
+          9,
+          19
+        ],
+        [
+          10,
+          19
+        ],
+        [
+          7,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          9,
+          20
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          7,
+          21
+        ],
+        [
+          8,
+          21
+        ],
+        [
+          9,
+          21
+        ]
+      ],
+      "pixels": 411392
+    },
+    {
+      "filename": "campus-v3.png",
+      "state": "ready",
+      "error": null,
+      "upload_to_ready_ms": 5445.1098,
+      "sha256": "81d38fc5daa6eeb7fa088bcbfa47d16f0a623b294ed19d415ba3dd8f144350ba",
+      "source_bytes": 4299356,
+      "metrics": {
+        "engine_seconds": 5.028,
+        "engine_peak_rss": 169824256,
+        "vips_cache_limit_bytes": 33554432,
+        "output_bytes": 16760254,
+        "elapsed_seconds": 5.124,
+        "sampled_staging_peak_bytes": 16883783,
+        "engine_cgroup": [
+          "0::/system.slice/haoli-p5-1000.service"
+        ]
+      },
+      "pixel_sha256": "5ba9c96a483e54791e5f6bcf5eb7bacf3a83a95b7544cd4289bd1a49ca176166",
+      "changed_tiles": [
+        [
+          20,
+          16
+        ],
+        [
+          21,
+          16
+        ],
+        [
+          21,
+          17
+        ],
+        [
+          26,
+          21
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          26,
+          22
+        ],
+        [
+          27,
+          22
+        ]
+      ],
+      "pixels": 171831
+    }
+  ],
+  "errors": [],
+  "cache": "HTTP off, fresh application lane per strategy/track, OS page cache retained",
+  "album": "d7d396d442f64d4c88bbf2e51eb4cd06",
+  "before": {
+    "data": "9f203e8bbc1c28d3257154747fe6538cc96b114e44e2df42aadf060619913673",
+    "html": "ba36902e4043ff85581636eef4156ad5cb5e8ca7c67b004528dc7fe5df61822a"
+  },
+  "after": {
+    "data": "9f203e8bbc1c28d3257154747fe6538cc96b114e44e2df42aadf060619913673",
+    "html": "ba36902e4043ff85581636eef4156ad5cb5e8ca7c67b004528dc7fe5df61822a"
+  },
+  "finished": "2026-12-17T06:45:34.533Z",
+  "end": {
+    "memory": {
+      "version": 2,
+      "current": 189493248,
+      "limit": 536870912,
+      "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "peak": 302149632,
+      "swap_current": 0,
+      "swap_limit": "0",
+      "psi_some_avg10": 0,
+      "available": true,
+      "detail": "本应用资源组压力反馈可用"
+    },
+    "pressure_stage": 0,
+    "queue": 0,
+    "running": 0,
+    "cache_bytes": 380612,
+    "cache_limit": 16777216,
+    "max_queue": 160,
+    "max_workers": 4,
+    "total": {
+      "queue_peak": 20,
+      "running_peak": 4,
+      "queue_ms": 8826,
+      "reads": 1980,
+      "read_bytes": 17454627,
+      "cache_peak": 3166366,
+      "requests": 10800,
+      "primed": 509,
+      "hits": 10278
+    },
+    "session": null
+  }
+}

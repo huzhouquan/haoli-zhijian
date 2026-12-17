@@ -1,0 +1,10 @@
+6.6.0-132.0.0.111.oe2403sp3.x86_64
+CONFIG_PSI=y
+CONFIG_PSI_DEFAULT_DISABLED=y
+CONFIG_CGROUPS=y
+CONFIG_MEMCG=y
+tmpfs
+rw,nosuid,nodev,noexec,relatime,seclabel,memory
+system memory PSI unavailable
+v2 controllers unavailable
+2026-12-17T06:38:21Z

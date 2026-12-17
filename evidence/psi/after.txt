@@ -1,0 +1,17 @@
+2026-12-17T06:42:05Z
+6.6.0-132.0.0.111.oe2403sp3.x86_64
+systemd.unified_cgroup_hierarchy=1
+psi=1
+cgroup2fs
+cpuset cpu io memory hugetlb pids rdma misc
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+active
+running
+2
+MemTotal:        3453528 kB
+SwapTotal:       4112380 kB
+bbb3e0da1c485a91aa802ada9d65eb25d35dcf3b99a7a465948a33920f673ffb  release.tar.gz
+3.11.6 (main, Dec 25 2025, 19:22:33) [GCC 12.3.1 (openEuler 12.3.1-105.oe2403sp3)] 3.2.0 3.42.0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0

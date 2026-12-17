@@ -1,0 +1,10 @@
+2026-12-17T06:57:35Z
+MainPID=0
+LoadState=not-found
+ActiveState=inactive
+test cgroup released
+active
+running
+cgroup2fs
+some avg10=0.03 avg60=6.58 avg300=14.67 total=120927074
+full avg10=0.03 avg60=6.20 avg300=14.21 total=117928016
